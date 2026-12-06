@@ -1,0 +1,24 @@
+{
+  "name": "Flourish",
+  "short_name": "Flourish",
+  "description": "Flourish: small steps, beautiful transformations. Habits and companions that help you flourish.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffefb",
+  "theme_color": "#fffefb",
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

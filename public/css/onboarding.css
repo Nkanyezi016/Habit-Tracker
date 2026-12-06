@@ -1,0 +1,610 @@
+/* Personalised onboarding. Colours, radii and type come from tokens.css so every theme applies. */
+
+.onboarding-page {
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+  font-family: var(--hh-font-sans);
+  min-height: 100vh;
+}
+
+.ob {
+  padding: var(--hh-space-5) var(--hh-space-4) var(--hh-space-8);
+}
+
+.ob-container {
+  max-width: 640px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--hh-space-4);
+}
+
+/* Progress */
+.ob-progress {
+  display: grid;
+  gap: var(--hh-space-2);
+}
+
+.ob-progress-text {
+  margin: 0;
+  font-size: var(--hh-size-sm);
+  color: var(--hh-ink-soft);
+  font-weight: var(--hh-weight-mid);
+}
+
+.ob-bar {
+  height: 12px;
+  border-radius: var(--hh-radius-pill);
+  background: var(--hh-paper-3);
+  border: 2px solid var(--hh-line);
+  overflow: hidden;
+}
+
+.ob-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--hh-mint), var(--hh-violet));
+  border-radius: var(--hh-radius-pill);
+  transition: width 500ms ease;
+}
+
+.ob-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hh-space-2);
+}
+
+.ob-steps li {
+  font-size: var(--hh-size-xs);
+  padding: 2px var(--hh-space-2);
+  border-radius: var(--hh-radius-pill);
+  border: 1.5px solid var(--hh-line);
+  color: var(--hh-ink-faint);
+  background: var(--hh-paper);
+}
+
+.ob-steps li.is-done {
+  background: var(--hh-mint);
+  border-color: var(--hh-mint-ink);
+  color: var(--hh-mint-ink);
+}
+
+.ob-steps li.is-current {
+  background: var(--hh-violet);
+  border-color: var(--hh-violet-deep);
+  color: var(--hh-paper);
+  font-weight: var(--hh-weight-head);
+}
+
+/* Card */
+.ob-card {
+  background: var(--hh-paper);
+  border: var(--hh-stroke, 2px) solid var(--hh-ink);
+  border-radius: var(--hh-radius-lg);
+  box-shadow: var(--hh-shadow-lift);
+  padding: var(--hh-space-6) var(--hh-space-5);
+  display: grid;
+  gap: var(--hh-space-5);
+}
+
+.ob-alert {
+  background: var(--hh-pink);
+  color: var(--hh-ink);
+  border-radius: var(--hh-radius);
+  padding: var(--hh-space-3) var(--hh-space-4);
+  font-weight: var(--hh-weight-mid);
+}
+
+.ob-alert[hidden] {
+  display: none;
+}
+
+.ob-body {
+  display: grid;
+  gap: var(--hh-space-4);
+  min-height: 300px;
+  align-content: start;
+}
+
+.ob-title {
+  font-family: var(--hh-font-hand);
+  font-size: var(--hh-size-2xl);
+  line-height: var(--hh-leading-tight);
+  margin: 0;
+  color: var(--hh-ink);
+}
+
+.ob-title:focus {
+  outline: none;
+}
+
+.ob-lead {
+  margin: 0;
+  font-size: var(--hh-size-md);
+  line-height: var(--hh-leading);
+  color: var(--hh-ink);
+  max-width: var(--hh-width-text);
+}
+
+.ob-note,
+.ob-help {
+  margin: 0;
+  font-size: var(--hh-size-sm);
+  color: var(--hh-ink-soft);
+  line-height: var(--hh-leading);
+}
+
+/* Welcome hero */
+.ob-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 180px;
+}
+
+.ob-hero-mark {
+  width: 96px;
+  height: 96px;
+  z-index: 1;
+  animation: ob-bob 4s ease-in-out infinite;
+}
+
+.ob-pets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ob-pets img {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  animation: ob-bob 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.5s);
+}
+
+.ob-pets img:nth-child(6n+1) { left: 4%; top: 10%; }
+.ob-pets img:nth-child(6n+2) { right: 4%; top: 6%; }
+.ob-pets img:nth-child(6n+3) { left: 0; bottom: 6%; }
+.ob-pets img:nth-child(6n+4) { right: 0; bottom: 2%; }
+.ob-pets img:nth-child(6n+5) { left: 30%; top: -4%; }
+.ob-pets img:nth-child(6n+6) { right: 30%; bottom: -2%; }
+
+@keyframes ob-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Chips and choices */
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hh-space-2);
+}
+
+.ob-chip {
+  font: inherit;
+  font-size: var(--hh-size-sm);
+  font-weight: var(--hh-weight-mid);
+  color: var(--hh-ink);
+  background: var(--hh-paper);
+  border: 2px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-pill);
+  padding: var(--hh-space-2) var(--hh-space-4);
+  cursor: pointer;
+  min-height: 44px;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.ob-chip:hover {
+  transform: translateY(-1px);
+  background: var(--hh-paper-2);
+}
+
+.ob-chip[aria-pressed="true"] {
+  background: var(--hh-butter);
+  border-color: var(--hh-ink);
+  box-shadow: 2px 2px 0 var(--hh-ink);
+}
+
+.ob-chip--quiet {
+  border-style: dashed;
+  color: var(--hh-ink-soft);
+}
+
+.ob-chip:focus-visible,
+.ob-pet:focus-visible,
+.ob-choice:focus-visible,
+.ob-support-card:focus-visible {
+  outline: var(--hh-focus) solid 3px;
+  outline-offset: 2px;
+}
+
+.ob-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--hh-space-2);
+}
+
+.ob-legend {
+  font-weight: var(--hh-weight-head);
+  padding: 0;
+  margin-bottom: var(--hh-space-2);
+}
+
+.ob-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hh-space-2);
+}
+
+.ob-choices input,
+.ob-support input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ob-choice {
+  display: inline-block;
+  padding: var(--hh-space-2) var(--hh-space-4);
+  min-height: 44px;
+  line-height: 28px;
+  border: 2px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-pill);
+  background: var(--hh-paper);
+  cursor: pointer;
+  font-weight: var(--hh-weight-mid);
+}
+
+.ob-choices input:checked + .ob-choice {
+  background: var(--hh-mint);
+  border-color: var(--hh-mint-ink);
+  color: var(--hh-mint-ink);
+}
+
+.ob-choices input:focus-visible + .ob-choice {
+  outline: var(--hh-focus) solid 3px;
+  outline-offset: 2px;
+}
+
+.ob-support {
+  display: grid;
+  gap: var(--hh-space-3);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 560px) {
+  .ob-support {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ob-support-card {
+  display: grid;
+  gap: var(--hh-space-1);
+  padding: var(--hh-space-4);
+  border: 2px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius);
+  background: var(--hh-paper);
+  cursor: pointer;
+}
+
+.ob-support-card span {
+  font-size: var(--hh-size-sm);
+  color: var(--hh-ink-soft);
+}
+
+.ob-support input:checked + .ob-support-card {
+  border-color: var(--hh-violet);
+  background: var(--hh-violet-wash);
+  box-shadow: var(--hh-shadow-sm);
+}
+
+/* Companions */
+.ob-pet-grid {
+  display: grid;
+  gap: var(--hh-space-3);
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 560px) {
+  .ob-pet-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.ob-pet {
+  font: inherit;
+  display: grid;
+  justify-items: center;
+  gap: var(--hh-space-1);
+  padding: var(--hh-space-3);
+  background: var(--hh-paper);
+  border: 2px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-lg);
+  cursor: pointer;
+  color: var(--hh-ink);
+  text-align: center;
+  transition: transform 150ms ease;
+}
+
+.ob-pet img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+
+.ob-pet strong {
+  font-size: var(--hh-size-md);
+}
+
+.ob-pet span {
+  font-size: var(--hh-size-xs);
+  color: var(--hh-ink-soft);
+}
+
+.ob-pet:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+.ob-pet[aria-checked="true"] {
+  background: var(--hh-violet-wash);
+  border-color: var(--hh-violet);
+  box-shadow: 3px 3px 0 var(--hh-violet);
+}
+
+.ob-pet-detail {
+  display: grid;
+  gap: var(--hh-space-3);
+}
+
+.ob-pet-voice {
+  margin: 0;
+  font-style: italic;
+}
+
+/* Starters */
+.ob-starters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--hh-space-3);
+}
+
+.ob-starter {
+  display: grid;
+  gap: var(--hh-space-3);
+  padding: var(--hh-space-4);
+  border: 2px dashed var(--hh-line-strong);
+  border-radius: var(--hh-radius);
+  background: var(--hh-paper);
+}
+
+.ob-starter.is-chosen {
+  border-style: solid;
+  border-color: var(--hh-mint-ink);
+  background: var(--hh-mint);
+}
+
+.ob-starter.is-added {
+  opacity: 0.75;
+}
+
+.ob-starter-top {
+  display: flex;
+  gap: var(--hh-space-3);
+  align-items: flex-start;
+}
+
+.ob-starter-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.ob-starter-text {
+  display: grid;
+  gap: var(--hh-space-1);
+  min-width: 0;
+  flex: 1;
+}
+
+.ob-starter-name {
+  margin: 0;
+  font-weight: var(--hh-weight-head);
+  font-size: var(--hh-size-md);
+}
+
+.ob-starter-badge {
+  margin: 0;
+  font-size: var(--hh-size-xs);
+  color: var(--hh-mint-ink);
+  font-weight: var(--hh-weight-mid);
+}
+
+.ob-starter-actions,
+.ob-starter-tools,
+.ob-rejected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hh-space-2);
+  align-items: center;
+}
+
+.ob-starter-tools {
+  justify-content: space-between;
+}
+
+.ob-summary {
+  display: grid;
+  gap: var(--hh-space-3);
+}
+
+.ob-summary-title {
+  font-size: var(--hh-size-md);
+  margin: 0;
+  font-family: var(--hh-font-hand);
+}
+
+.ob-summary-line {
+  display: flex;
+  align-items: center;
+  gap: var(--hh-space-3);
+  margin: 0;
+}
+
+.ob-summary-line img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.ob-summary-list {
+  margin: 0;
+  padding-left: var(--hh-space-5);
+  line-height: var(--hh-leading);
+}
+
+/* Footer actions */
+.ob-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hh-space-3);
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2px dashed var(--hh-line);
+  padding-top: var(--hh-space-4);
+}
+
+.ob-actions-end {
+  display: flex;
+  gap: var(--hh-space-2);
+  margin-left: auto;
+}
+
+.ob-actions [hidden] {
+  display: none;
+}
+
+.ob-actions button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Welcoming transition */
+.ob-transition {
+  position: fixed;
+  inset: 0;
+  background: var(--hh-paper);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: var(--hh-space-5);
+  animation: ob-fade 400ms ease both;
+}
+
+.ob-transition[hidden] {
+  display: none;
+}
+
+.ob-transition-inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--hh-space-3);
+  text-align: center;
+}
+
+.ob-transition-mark {
+  width: 120px;
+  height: 120px;
+  animation: ob-rise 1.6s ease both;
+}
+
+.ob-transition-title {
+  margin: 0;
+  font-family: var(--hh-font-hand);
+  font-size: var(--hh-size-3xl);
+}
+
+.ob-transition-line {
+  margin: 0;
+  color: var(--hh-ink-soft);
+}
+
+@keyframes ob-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ob-rise {
+  from { transform: translateY(24px) scale(0.9); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Reduced motion: no bobbing, rising or sliding; state still changes instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .ob-hero-mark,
+  .ob-pets img,
+  .ob-transition-mark,
+  .ob-transition,
+  .ob-bar-fill,
+  .ob-chip,
+  .ob-pet {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+html[data-motion="reduced"] .ob-hero-mark,
+html[data-motion="reduced"] .ob-pets img,
+html[data-motion="reduced"] .ob-transition-mark,
+html[data-motion="reduced"] .ob-transition,
+html[data-motion="reduced"] .ob-bar-fill,
+html[data-motion="reduced"] .ob-chip,
+html[data-motion="reduced"] .ob-pet {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+@media (max-width: 420px) {
+  .ob {
+    padding: var(--hh-space-4) var(--hh-space-3) var(--hh-space-6);
+  }
+
+  .ob-card {
+    padding: var(--hh-space-5) var(--hh-space-4);
+  }
+
+  .ob-actions-end {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+/* The hidden attribute must always win, including on buttons that set their own display. */
+.onboarding-page [hidden] {
+  display: none !important;
+}
+
+/* The top Skip button stays visible on phones, where the rest of the nav is hidden. */
+.onboarding-page .hh-nav-end [data-skip-top] {
+  display: inline-flex;
+}
+
+/* Skip link: hidden until it takes keyboard focus. */
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--hh-ink); color: var(--hh-paper); padding: 10px 14px;
+  border-radius: 10px; text-decoration: none; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }

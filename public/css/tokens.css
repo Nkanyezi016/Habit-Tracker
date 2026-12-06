@@ -1,5 +1,5 @@
 /*
- * Hachure Huddle: design tokens
+ * Flourish: design tokens
  *
  * Feel: a bright shared whiteboard with everyone's cursor on it. Clean
  * off-white paper, a rounded geometric sans for headlines and body, and one
@@ -88,4 +88,91 @@
   --hh-space-9: 6.5rem;
   --hh-width: 1140px;
   --hh-width-text: 680px;
+
+  /* Tints and text colour for coloured surfaces (light theme values are the original ones) */
+  --hh-mint-wash: #f3fbf5;
+  --hh-sky-wash: #eef8ff;
+  --hh-on-violet: #ffffff;
+}
+
+/*
+ * Cosy dark. Chosen with data-theme="dark" on <html>. Only colour and shadow tokens change, so every page
+ * that uses the tokens follows it. Pastel surfaces become deep tones so the ink text stays readable.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --hh-paper: #1d1b2c;
+  --hh-paper-2: #25223a;
+  --hh-paper-3: #2f2b48;
+  --hh-line: #3b3758;
+  --hh-line-strong: #5f5a84;
+  --hh-ink: #f2f0fa;
+  --hh-ink-soft: #c9c5e0;
+  --hh-ink-faint: #a29ec2;
+  --hh-violet: #aaa3ff;
+  --hh-violet-deep: #c9c4ff;
+  --hh-violet-wash: #33305a;
+  --hh-mint: #1f4f3b;
+  --hh-mint-ink: #a8f0c6;
+  --hh-butter: #5e4b14;
+  --hh-butter-ink: #ffe8a3;
+  --hh-pink: #6b2a40;
+  --hh-sky: #23495f;
+  --hh-peach: #6a4330;
+  --hh-coral: #ff8a78;
+  --hh-mint-wash: #1f3a33;
+  --hh-sky-wash: #1f3446;
+  --hh-on-violet: #14122a;
+  --hh-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --hh-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 30px rgba(0, 0, 0, 0.4);
+  --hh-shadow-lift: 0 4px 8px rgba(0, 0, 0, 0.4), 0 22px 48px rgba(0, 0, 0, 0.5);
+  --hh-brand-butterfly: #5f9bd0;
+  --hh-brand-slate: #c9c5e0;
+  --hh-brand-sage: #2c4a3c;
+  --hh-brand-blush: #4a2d3a;
+  --hh-brand-lavender: #2e2a4a;
+  --hh-brand-butter: #3d3216;
+  --hh-brand-cream: #25223a;
+}
+
+/*
+ * High contrast. Pure black and white with a yellow focus ring, thicker strokes and no soft shadows.
+ * Every text/background pair is well above the WCAG AAA 7:1 ratio for normal text.
+ */
+:root[data-theme="contrast"] {
+  color-scheme: dark;
+  --hh-paper: #000000;
+  --hh-paper-2: #0c0c0c;
+  --hh-paper-3: #1a1a1a;
+  --hh-line: #9a9a9a;
+  --hh-line-strong: #ffffff;
+  --hh-ink: #ffffff;
+  --hh-ink-soft: #f2f2f2;
+  --hh-ink-faint: #d9d9d9;
+  --hh-violet: #ffe14d;
+  --hh-violet-deep: #ffffff;
+  --hh-violet-wash: #2b2600;
+  --hh-mint: #003d1c;
+  --hh-mint-ink: #7dffb4;
+  --hh-butter: #3d3000;
+  --hh-butter-ink: #ffe680;
+  --hh-pink: #4d0014;
+  --hh-sky: #00263d;
+  --hh-peach: #4d2600;
+  --hh-coral: #ff7a66;
+  --hh-mint-wash: #00200e;
+  --hh-sky-wash: #00131f;
+  --hh-on-violet: #000000;
+  --hh-stroke: 2.5px;
+  --hh-shadow-sm: none;
+  --hh-shadow: none;
+  --hh-shadow-lift: 0 0 0 2px #ffffff;
+  --hh-focus: 0 0 0 3px #000000, 0 0 0 6px #ffe14d;
+  --hh-brand-butterfly: #9fd0ff;
+  --hh-brand-slate: #ffffff;
+  --hh-brand-sage: #003d1c;
+  --hh-brand-blush: #4d0014;
+  --hh-brand-lavender: #1c1640;
+  --hh-brand-butter: #3d3000;
+  --hh-brand-cream: #000000;
 }

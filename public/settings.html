@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Your Flourish profile and settings: name, avatar, goals, companion, reminders, appearance, your data and account.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Settings | Flourish</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/settings.js" defer></script>
+</head>
+<body class="settings-page">
+  <a class="skip-link" href="#main">Skip to settings</a>
+
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="index.html" aria-label="Flourish, today">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <ul class="hh-nav-links" aria-label="Main">
+        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="settings.html" data-nav="settings" aria-current="page">Settings</a></li>
+      </ul>
+      <div class="hh-nav-end">
+        <span class="nav-user" data-user-name></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-sign-out>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="hh-container set" tabindex="-1">
+    <header class="set-head">
+      <h1 id="settings-heading">Your <span class="hh-marker">settings</span></h1>
+      <p class="set-lead">Everything here is private to your account. Each change saves as soon as you make it.</p>
+    </header>
+
+    <div class="set-alert" role="alert" data-alert hidden></div>
+    <p class="set-status" role="status" aria-live="polite" data-status></p>
+
+    <div class="set-grid" data-settings>
+      <section class="set-card" aria-labelledby="sec-profile">
+        <h2 id="sec-profile">Profile</h2>
+        <form class="set-form" data-profile-form novalidate>
+          <label class="hh-field">
+            <span class="hh-label">Display name</span>
+            <input class="hh-input" id="set-name" name="name" maxlength="40" autocomplete="name" required>
+            <span class="hh-help">This is how Flourish greets you.</span>
+          </label>
+          <div class="set-row">
+            <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit" data-save-name>Save name</button>
+          </div>
+        </form>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">Avatar</legend>
+          <div class="set-avatars" role="radiogroup" aria-label="Avatar" data-avatars></div>
+        </fieldset>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-goals">
+        <h2 id="sec-goals">Growth goals</h2>
+        <p class="hh-help">Pick the areas you want to grow. Starter ideas for new habits follow these.</p>
+        <div class="set-chips" data-goals></div>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-motivation">
+        <h2 id="sec-motivation">Motivation and encouragement</h2>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">How would you like to be encouraged?</legend>
+          <div class="set-choices" data-support></div>
+        </fieldset>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">What keeps you going?</legend>
+          <div class="set-chips" data-motivation></div>
+        </fieldset>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-habits">
+        <h2 id="sec-habits">Habit preferences</h2>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">Time you can give a habit each day</legend>
+          <div class="set-choices" data-minutes></div>
+        </fieldset>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">What usually gets in the way?</legend>
+          <div class="set-chips" data-obstacles></div>
+        </fieldset>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">When would you prefer to do them?</legend>
+          <div class="set-chips" data-times></div>
+        </fieldset>
+        <p class="hh-help">Gentle Mode is set separately below. Changing these answers never switches it on or off.</p>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-companion">
+        <h2 id="sec-companion">Companion</h2>
+        <p class="hh-help">The active companion is the one you see on your board. Each companion has its own name and growth.</p>
+        <ul class="set-companions" data-companions></ul>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-gentle">
+        <h2 id="sec-gentle">Gentle Mode</h2>
+        <label class="set-switch">
+          <input type="checkbox" data-gentle>
+          <span><strong>Gentle Mode</strong><span class="hh-help">Softer wording and room to bend when a day slips. You choose; nothing turns it on for you.</span></span>
+        </label>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-reminders">
+        <h2 id="sec-reminders">Reminders and quiet hours</h2>
+        <label class="set-switch">
+          <input type="checkbox" data-reminders>
+          <span><strong>Send habit reminders</strong><span class="hh-help">Reminders still follow each habit's time. Turn this off to pause them all.</span></span>
+        </label>
+        <div class="set-times">
+          <label class="hh-field">
+            <span class="hh-label">Quiet from</span>
+            <input class="hh-input" type="time" data-quiet-start>
+          </label>
+          <label class="hh-field">
+            <span class="hh-label">Until</span>
+            <input class="hh-input" type="time" data-quiet-end>
+          </label>
+        </div>
+        <p class="hh-help">No reminders are sent in this window, in your time zone. It can cross midnight.</p>
+        <div class="set-row">
+          <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-quiet-clear>Clear quiet hours</button>
+        </div>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-timezone">
+        <h2 id="sec-timezone">Time zone</h2>
+        <p class="hh-help">Your days, streaks and reminders follow this time zone.</p>
+        <label class="hh-field">
+          <span class="hh-label">Time zone</span>
+          <select class="hh-input" data-timezone></select>
+        </label>
+        <div class="set-row">
+          <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-timezone-device>Use this device's time zone</button>
+        </div>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-look">
+        <h2 id="sec-look">Look and feel</h2>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">Theme</legend>
+          <div class="set-themes" data-themes></div>
+        </fieldset>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">Text size</legend>
+          <div class="set-choices" data-text></div>
+        </fieldset>
+        <fieldset class="set-fieldset">
+          <legend class="hh-label">Animation</legend>
+          <div class="set-choices" data-motion></div>
+          <p class="hh-help">"Follow my device" uses your system's reduced-motion setting.</p>
+        </fieldset>
+        <label class="set-switch">
+          <input type="checkbox" data-sound>
+          <span><strong>Sounds</strong><span class="hh-help">The board is silent for now. Your choice is saved for when sounds arrive.</span></span>
+        </label>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-personalise">
+        <h2 id="sec-personalise">Personalise again</h2>
+        <p class="hh-help">Go through the setup questions again to change your goals, preferences, companion or starter habits. Your history stays as it is.</p>
+        <div class="set-row">
+          <a class="hh-btn hh-btn--ghost hh-btn--sm" href="onboarding.html?edit=1">Go through setup again</a>
+        </div>
+      </section>
+
+      <section class="set-card" aria-labelledby="sec-data">
+        <h2 id="sec-data">Your data</h2>
+        <p class="hh-help">Download everything Flourish holds for you as a JSON file: your habits, completions, companion, goals, preferences and history. Passwords, sign-in sessions and device reminder details are never included.</p>
+        <div class="set-row">
+          <button class="hh-btn hh-btn--primary hh-btn--sm" type="button" data-export>Download my data</button>
+        </div>
+      </section>
+
+      <section class="set-card set-danger" aria-labelledby="sec-delete">
+        <h2 id="sec-delete">Delete account</h2>
+        <p class="hh-help">This permanently removes your account, habits, history, companions and preferences. It cannot be undone. Download your data first if you want to keep a copy.</p>
+        <div class="set-row">
+          <button class="hh-btn hh-btn--danger hh-btn--sm" type="button" data-delete-open>Delete my account</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="set-dialog" data-delete-dialog aria-labelledby="delete-title">
+    <form class="set-form" data-delete-form novalidate>
+      <h2 id="delete-title">Delete your account?</h2>
+      <p class="hh-help">This removes everything in your account for good. To confirm, enter your password and type DELETE.</p>
+      <p class="form-summary set-dialog-error" role="alert" data-delete-error hidden></p>
+      <label class="hh-field">
+        <span class="hh-label">Password</span>
+        <input class="hh-input" type="password" name="password" id="delete-password" autocomplete="current-password" required>
+      </label>
+      <label class="hh-field">
+        <span class="hh-label">Type DELETE to confirm</span>
+        <input class="hh-input" name="confirm" id="delete-confirm" autocomplete="off" spellcheck="false" required>
+      </label>
+      <div class="set-row set-row--end">
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-delete-cancel>Keep my account</button>
+        <button class="hh-btn hh-btn--danger hh-btn--sm" type="submit" data-delete-confirm>Delete permanently</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

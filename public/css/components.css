@@ -281,3 +281,16 @@ a.hh-card:hover { color: var(--hh-ink); transform: translateY(-2px); box-shadow:
 .hh-board-bar .hh-avatars { margin-left: auto; padding-left: 6px; }
 @media (max-width: 600px) { .hh-board-tools { display: none; } 
 }
+/* Appearance: large text scales every rem-based size; reduced motion stops animation and transitions app-wide. */
+html[data-text="large"] {
+  font-size: 118%;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}

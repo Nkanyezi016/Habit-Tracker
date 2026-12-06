@@ -1,0 +1,200 @@
+/*
+ * Flourish brand layer.
+ * Adds the complementary brand colours as tokens, plus the shared brand pieces used on every page:
+ * the butterfly mark, welcome lines, loading states, empty-state art, form errors and password visibility.
+ * It sits after tokens.css and components.css, and does not replace any original rule.
+ */
+
+:root {
+  /* Complementary brand colours. Used alongside the violet and mint palette, never instead of it. */
+  --hh-brand-butterfly: #80b9ea;   /* logo blue: highlights and soft glows */
+  --hh-brand-slate: #44566b;       /* deep slate: secondary text on light surfaces */
+  --hh-brand-sage: #b9dcc5;        /* sage: botanical details and calm tints */
+  --hh-brand-blush: #f4ccd8;       /* blush: gentle warm accents */
+  --hh-brand-lavender: #dcd2ef;    /* lavender: soft panels behind pets */
+  --hh-brand-butter: #f8eac1;      /* butter: notes and empty-state panels */
+  --hh-brand-cream: #faf8f4;       /* warm cream: page wash behind the logo and landing sections */
+
+  /* Motion, shared by the loaders and the landing page. */
+  --hh-motion-slow: 5.5s;
+  --hh-motion: 0.25s;
+}
+
+/* ---------- Logo mark ---------- */
+
+.hh-logo-mark {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+}
+
+/* ---------- Welcome line ---------- */
+
+.hh-welcome {
+  margin: var(--hh-space-2) 0 0;
+  color: var(--hh-brand-slate);
+  font-size: var(--hh-size-md);
+}
+
+/* ---------- Loading state: the butterfly gently bobs while the page fetches ---------- */
+
+.hh-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--hh-space-2);
+  padding: var(--hh-space-6) var(--hh-space-4);
+  color: var(--hh-ink-soft);
+  font-size: var(--hh-size-sm);
+  text-align: center;
+}
+
+.hh-loader img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  animation: hh-bob 2.4s ease-in-out infinite;
+}
+
+.hh-loader[hidden] { display: none; }
+
+@keyframes hh-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+
+/* ---------- Empty states ---------- */
+
+.empty-art {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin: 0 auto var(--hh-space-2);
+  display: block;
+}
+
+/* ---------- Buttons while a request is running ---------- */
+
+.hh-btn.is-loading {
+  position: relative;
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.hh-btn.is-loading::after {
+  content: "";
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.5em;
+  display: inline-block;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: hh-spin 0.8s linear infinite;
+}
+
+@keyframes hh-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Form errors and hints ---------- */
+
+.hh-input[aria-invalid="true"] {
+  border-color: var(--hh-coral);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hh-coral) 18%, transparent);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--hh-coral);
+  font-size: var(--hh-size-xs);
+  min-height: 1em;
+}
+
+.field-error:empty { display: none; }
+
+.form-summary {
+  margin: 0;
+  padding: var(--hh-space-3) var(--hh-space-4);
+  border-radius: var(--hh-radius-sm);
+  background: color-mix(in srgb, var(--hh-coral) 10%, var(--hh-paper));
+  color: var(--hh-ink);
+  font-size: var(--hh-size-sm);
+}
+
+.form-summary:empty { display: none; }
+
+/* ---------- Password visibility ---------- */
+
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-field .hh-input {
+  padding-right: 5.5rem;
+  width: 100%;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  transform: translateY(-50%);
+  min-height: 36px;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-pill);
+  background: var(--hh-paper);
+  color: var(--hh-ink-soft);
+  font: inherit;
+  font-size: var(--hh-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.password-toggle:hover { color: var(--hh-ink); border-color: var(--hh-ink); }
+.password-toggle:focus-visible { outline: none; box-shadow: var(--hh-focus); }
+
+/* ---------- Gentle Mode card (on the Today page) ---------- */
+
+.gentle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--hh-space-3) var(--hh-space-4);
+  margin: var(--hh-space-4) 0 0;
+  padding: var(--hh-space-4) var(--hh-space-5);
+  background: color-mix(in srgb, var(--hh-brand-sage) 35%, var(--hh-paper));
+}
+
+.gentle-card h2 {
+  margin: 0 0 var(--hh-space-1);
+  font-size: var(--hh-size-lg);
+}
+
+.gentle-card p {
+  margin: 0;
+  color: var(--hh-brand-slate);
+  font-size: var(--hh-size-sm);
+  max-width: 52ch;
+}
+
+.gentle-card [data-gentle-toggle][aria-pressed="true"] {
+  background: var(--hh-mint);
+  border-color: var(--hh-mint-ink);
+  color: var(--hh-mint-ink);
+}
+
+/* ---------- Brand-aware reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-loader img,
+  .hh-btn.is-loading::after {
+    animation: none;
+  }
+}

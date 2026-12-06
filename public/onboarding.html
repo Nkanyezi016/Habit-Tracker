@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Set up Flourish in six gentle steps: your goals, a little about you, a companion, and your first small habits.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Set up Flourish</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/onboarding.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/onboarding.js" defer></script>
+</head>
+<body class="onboarding-page">
+  <a class="skip-link" href="#main">Skip to this step</a>
+
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="index.html" aria-label="Flourish">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <div class="hh-nav-end">
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-skip-top>Skip for now</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="ob" tabindex="-1">
+    <div class="ob-container">
+      <nav class="ob-progress" aria-label="Setup progress">
+        <p class="ob-progress-text" data-progress-text>Step 1 of 6</p>
+        <div class="ob-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" data-bar>
+          <span class="ob-bar-fill" data-bar-fill></span>
+        </div>
+        <ol class="ob-steps" data-steps></ol>
+      </nav>
+
+      <section class="ob-card" aria-labelledby="ob-title">
+        <div class="ob-alert" role="alert" data-alert hidden></div>
+        <div class="ob-body" data-body></div>
+        <footer class="ob-actions">
+          <button class="hh-btn hh-btn--ghost" type="button" data-back>Back</button>
+          <span class="ob-actions-end">
+            <button class="hh-btn hh-btn--ghost" type="button" data-skip>Skip</button>
+            <button class="hh-btn hh-btn--primary" type="button" data-continue>Continue</button>
+          </span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <div class="ob-transition" data-transition hidden role="status" aria-live="polite">
+    <div class="ob-transition-inner">
+      <img class="ob-transition-mark" src="assets/brand/flourish-butterfly.png" alt="" width="120" height="120">
+      <p class="ob-transition-title" data-transition-title>Your journey begins</p>
+      <p class="ob-transition-line">Your board is ready. One small step at a time.</p>
+    </div>
+  </div>
+</body>
+</html>

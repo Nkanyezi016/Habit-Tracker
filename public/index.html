@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Your Flourish board: what to focus on today, how your companion is doing, and your habits for the day.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Today | Flourish</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/tracker.js" defer></script>
+</head>
+<body class="today-page">
+  <a class="skip-link" href="#main">Skip to today's habits</a>
+
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="index.html" aria-label="Flourish, today">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <ul class="hh-nav-links" aria-label="Main">
+        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="#add-habit" data-add-habit>Add habit</a></li>
+        <li><a href="settings.html" data-nav="settings">Settings</a></li>
+      </ul>
+      <div class="hh-nav-end">
+        <span class="hh-badge hh-badge--mint" data-date-stamp>Today</span>
+        <span class="nav-user" data-user-name></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-sign-out>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="hh-container app-main" tabindex="-1">
+    <section class="tracker" aria-labelledby="main-heading">
+      <div class="tracker-panel hh-board">
+        <div class="hh-board-bar">
+          <span>Flourish, your daily board</span>
+          <div class="hh-avatars" data-avatars aria-hidden="true"></div>
+        </div>
+
+        <header class="tracker-header dash-greeting">
+          <div>
+            <span class="hh-tagline-pill" data-greeting-pill>Today</span>
+            <h1 id="main-heading"><span data-greeting>Hello</span>, <span class="hh-marker" data-first-name>friend</span>.</h1>
+            <p class="hh-welcome" data-welcome></p>
+          </div>
+          <div class="today-stamp" data-today-stamp>Today is yours</div>
+        </header>
+
+        <section class="dash-progress" aria-labelledby="progress-heading">
+          <h2 id="progress-heading" class="sr-only">Today's progress</h2>
+          <div class="progress-panel" aria-live="polite">
+            <div class="progress-copy">
+              <strong id="progress-title">A fresh start</strong>
+              <span id="progress-message">Choose a habit and make today count.</span>
+            </div>
+            <div class="streak-callout" data-streak title="Your current streak">
+              <span class="fire" aria-hidden="true">🔥</span>
+              <span data-streak-count>0</span>
+              <small data-streak-label>day streak</small>
+              <small class="streak-full" data-streak-full hidden></small>
+            </div>
+            <div class="progress-count" id="progress-count" aria-hidden="true">0/0</div>
+            <div class="progress-track" role="progressbar" aria-label="Daily habits completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <p class="progress-split" data-progress-split hidden></p>
+          <p class="hh-hand-note dash-note" data-encouragement aria-live="polite"></p>
+
+          <details class="fold more-stats">
+            <summary><span class="fold-title">Week and numbers</span></summary>
+            <dl class="stat-strip">
+              <div><dt>Scheduled</dt><dd data-stat="scheduled">0</dd></div>
+              <div><dt>Done</dt><dd data-stat="done">0</dd></div>
+              <div><dt>Left</dt><dd data-stat="remaining">0</dd></div>
+              <div class="stat-week"><dt>This week</dt><dd data-stat="week">0%</dd></div>
+            </dl>
+            <div class="week-track" aria-hidden="true"><span data-week-fill></span></div>
+            <p class="week-note" data-week-note></p>
+          </details>
+        </section>
+
+        <div class="dash-columns">
+          <div class="dash-main">
+            <section class="companion-card" aria-labelledby="companion-heading">
+              <div class="companion-head">
+                <h2 id="companion-heading">Your companion</h2>
+                <button type="button" class="companion-touch" data-companion-toggle aria-expanded="false" aria-controls="companion-explore">Companions</button>
+              </div>
+              <div class="companion-stage" data-companion-stage></div>
+              <div class="companion-explore" id="companion-explore" data-companion-explore hidden></div>
+            </section>
+
+            <section id="habits" class="habits-section" aria-labelledby="day-heading">
+              <div class="day-controls">
+                <h2 id="day-heading">Your day</h2>
+                <div class="day-navigation" aria-label="Date navigation">
+                  <button class="hh-btn hh-btn--ghost hh-btn--sm" id="previous-week" type="button">← Previous week</button>
+                  <button class="hh-btn hh-btn--primary hh-btn--sm" id="go-today" type="button">Today</button>
+                </div>
+              </div>
+
+              <div class="day-strip" id="day-strip" aria-label="Choose a day"></div>
+
+              <section class="gentle-bar" id="gentle-bar" aria-labelledby="gentle-heading" data-gentle-bar>
+                <div class="gentle-copy">
+                  <h2 id="gentle-heading">Gentle Mode</h2>
+                  <p data-gentle-text aria-live="polite">Having a tough or busy day? Gentle Mode shows the smallest version of each habit. Your standard goals stay exactly as they are.</p>
+                  <p class="gentle-focus" data-gentle-focus hidden></p>
+                </div>
+                <button class="gentle-switch" type="button" data-gentle-toggle aria-pressed="false">Turn on Gentle Mode</button>
+              </section>
+
+              <div class="habit-tools">
+                <label class="search-field">
+                  <span class="hh-label">Search habits</span>
+                  <input class="hh-input" type="search" id="habit-search" placeholder="Search by name" autocomplete="off" maxlength="50">
+                </label>
+                <div class="filter-chips" role="group" aria-label="Show habits">
+                  <button type="button" class="filter-chip" aria-pressed="true" data-filter="all">All</button>
+                  <button type="button" class="filter-chip" aria-pressed="false" data-filter="todo">To do</button>
+                  <button type="button" class="filter-chip" aria-pressed="false" data-filter="done">Done</button>
+                </div>
+              </div>
+
+              <div class="habit-list" id="habit-list" aria-live="polite">
+                <div class="hh-loader" data-loader>
+                  <img src="assets/brand/flourish-butterfly.png" alt="">
+                  <span>Opening your garden…</span>
+                </div>
+              </div>
+            </section>
+
+            <details class="fold todo-panel hh-sketch" id="todo-panel">
+              <div class="todo-head">
+                <div>
+                  <summary><h2 id="todo-heading">One-time tasks</h2></summary>
+                  <p class="todo-note" id="todo-note">Things to do once. They are separate from your recurring habits.</p>
+                </div>
+                <span class="todo-count" id="todo-count" aria-live="polite">0/0</span>
+              </div>
+              <form class="todo-form" id="todo-form">
+                <label class="sr-only" for="todo-text">New one-time task</label>
+                <input class="hh-input" id="todo-text" maxlength="120" placeholder="Add a one-time task for this day" autocomplete="off">
+                <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit">Add</button>
+              </form>
+              <ul class="todo-list" id="todo-list"></ul>
+              <p class="empty-note" id="todo-empty" hidden>Nothing planned for this day yet.</p>
+            </details>
+          </div>
+
+          <aside class="dash-side" aria-label="Recent and settings">
+            <details class="fold recent-panel hh-sketch" id="recent-panel">
+              <summary><h2 id="recent-heading">Recently ticked</h2></summary>
+              <ul class="recent-list" data-recent></ul>
+              <p class="empty-note" data-recent-empty hidden>Ticked habits will show up here.</p>
+            </details>
+
+            <details class="fold add-panel hh-sketch" id="add-habit">
+              <summary><h2 id="add-heading">Plant a new habit</h2></summary>
+              <form class="add-form" id="add-form" novalidate>
+                <label class="hh-field name-field">
+                  <span class="hh-label">Habit name</span>
+                  <input class="hh-input" id="habit-name" name="habit" maxlength="50" placeholder="For example, drink water" autocomplete="off">
+                </label>
+
+                <div class="hh-field kind-field">
+                  <span class="hh-label" id="kind-label">What is it?</span>
+                  <div class="hh-toggle kind-toggle" id="kind-toggle" role="radiogroup" aria-labelledby="kind-label">
+                    <button type="button" role="radio" aria-checked="true" class="is-on" data-kind="habit">Habit <small>repeats</small></button>
+                    <button type="button" role="radio" aria-checked="false" data-kind="activity">Activity <small>just once</small></button>
+                  </div>
+                </div>
+
+                <label class="hh-field" id="type-field">
+                  <span class="hh-label">How do you track it?</span>
+                  <select class="hh-select" id="habit-type">
+                    <option value="boolean">Tick it off</option>
+                    <option value="quantitative">Count it</option>
+                    <option value="duration">Time it</option>
+                    <option value="reduction">Keep under a limit</option>
+                  </select>
+                </label>
+
+                <fieldset class="measure-fields" id="measure-fields" hidden>
+                  <label class="hh-field">
+                    <span class="hh-label" id="target-label">Daily target</span>
+                    <input class="hh-input" type="number" id="habit-target" min="0" step="any" inputmode="decimal">
+                  </label>
+                  <label class="hh-field" id="unit-field">
+                    <span class="hh-label">Unit</span>
+                    <input class="hh-input" id="habit-unit" maxlength="20" list="unit-suggestions" placeholder="glasses" autocomplete="off">
+                  </label>
+                </fieldset>
+                <datalist id="unit-suggestions">
+                  <option value="glasses"></option><option value="pages"></option><option value="steps"></option>
+                  <option value="drinks"></option><option value="R"></option><option value="cigarettes"></option>
+                </datalist>
+
+                <label class="hh-field goal-field" id="goal-field">
+                  <span class="hh-label">How often?</span>
+                  <select class="hh-select" id="habit-goal">
+                    <option value="7">Every day</option>
+                    <option value="5">5 days a week</option>
+                    <option value="3">3 days a week</option>
+                    <option value="1">1 day a week</option>
+                    <option value="monthly">A monthly goal</option>
+                    <option value="interval">Every few days</option>
+                  </select>
+                </label>
+                <label class="hh-field" id="period-field" hidden>
+                  <span class="hh-label" id="period-label">Days in a month</span>
+                  <input class="hh-input" type="number" id="habit-period" min="1" max="31" value="12" inputmode="numeric">
+                </label>
+
+                <fieldset class="gentle-fields" id="gentle-fields">
+                  <legend class="hh-label">Gentle version <small>(optional)</small></legend>
+                  <p class="hh-help">The smallest version of this habit, for tough days. It never changes your standard goal.</p>
+                  <label class="hh-field" id="gentle-value-field">
+                    <span class="hh-label">Gentle minimum</span>
+                    <input class="hh-input" type="number" id="habit-gentle" min="0" step="any" inputmode="decimal">
+                  </label>
+                  <label class="hh-field">
+                    <span class="hh-label">In your words</span>
+                    <input class="hh-input" id="habit-gentle-label" maxlength="80" placeholder="Review notes for five minutes" autocomplete="off">
+                  </label>
+                </fieldset>
+
+                <details class="more-options" id="more-options">
+                  <summary>More options <small>icon, time, reminder, category, reason</small></summary>
+                  <div class="more-body">
+                    <div class="hh-field icon-field">
+                      <span class="hh-label" id="icon-label">Tiny icon <small>(optional)</small></span>
+                      <div class="emoji-picker" id="emoji-picker" role="radiogroup" aria-labelledby="icon-label"></div>
+                    </div>
+                    <label class="hh-field" id="time-field">
+                      <span class="hh-label">When? <small>(optional)</small></span>
+                      <select class="hh-select" id="habit-time">
+                        <option value="anytime">Anytime</option>
+                        <option value="morning">Morning</option>
+                        <option value="afternoon">Afternoon</option>
+                        <option value="evening">Evening</option>
+                      </select>
+                    </label>
+                    <label class="hh-field" id="stretch-field" hidden>
+                      <span class="hh-label" id="stretch-label">Stretch target <small>(optional)</small></span>
+                      <input class="hh-input" type="number" id="habit-stretch" min="0" step="any" inputmode="decimal">
+                    </label>
+                    <label class="hh-field remind-field" id="remind-field">
+                      <span class="hh-label">Remind me at <small>(optional)</small></span>
+                      <input class="hh-input" type="time" id="habit-remind">
+                    </label>
+                    <label class="hh-field">
+                      <span class="hh-label">Category</span>
+                      <select class="hh-select" id="habit-category">
+                        <option value="general">General</option><option value="health">Health</option>
+                        <option value="fitness">Fitness</option><option value="mind">Mind</option>
+                        <option value="learning">Learning</option><option value="home">Home</option>
+                        <option value="money">Money</option><option value="social">Social</option>
+                        <option value="digital">Screen and digital</option>
+                      </select>
+                    </label>
+                    <label class="hh-field">
+                      <span class="hh-label">How hard is it?</span>
+                      <select class="hh-select" id="habit-difficulty">
+                        <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+                      </select>
+                    </label>
+                    <label class="hh-field">
+                      <span class="hh-label">Why it matters <small>(optional)</small></span>
+                      <textarea class="hh-input" id="habit-reason" maxlength="200" rows="2" placeholder="My reason, in my own words"></textarea>
+                    </label>
+                  </div>
+                </details>
+
+                <button class="hh-btn hh-btn--primary hh-btn--block" type="submit">Add habit +</button>
+              </form>
+              <p class="form-message" id="form-message" role="status">Keep it small. Small habits stick around.</p>
+            </details>
+
+            <details class="fold reminder-card hh-sketch" id="reminder-panel">
+              <summary><h2 id="reminder-heading">Reminders</h2></summary>
+              <div>
+                <p data-reminder-copy>Get a nudge every 2 hours, and at the time you set on each habit.</p>
+              </div>
+              <div class="reminder-actions">
+                <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-reminder-toggle>Turn on reminders</button>
+                <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-reminder-test hidden>Send a test</button>
+              </div>
+            </details>
+
+            <details class="archive-panel" id="archive-panel">
+              <summary>Archived habits <span data-archive-count></span></summary>
+              <ul class="archive-list" data-archived></ul>
+              <p class="empty-note" data-archived-empty hidden>Nothing archived. Habits you remove can be brought back here.</p>
+            </details>
+          </aside>
+        </div>
+
+        <p class="tracker-note">Your habits live in your account. <strong>One tick at a time.</strong></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Main">
+    <a href="index.html" data-nav="today" aria-current="page"><span aria-hidden="true">🌿</span> Today</a>
+    <a href="analysis.html" data-nav="growth"><span aria-hidden="true">📈</span> My Growth</a>
+    <a href="#add-habit" data-add-habit><span aria-hidden="true">＋</span> Add habit</a>
+  </nav>
+
+  <dialog class="flourish-dialog" id="edit-dialog" aria-labelledby="edit-title">
+    <form class="dialog-form" id="edit-form" novalidate>
+      <h2 id="edit-title">Edit habit</h2>
+      <label class="hh-field">
+        <span class="hh-label">Name</span>
+        <input class="hh-input" id="edit-name" maxlength="50" required autocomplete="off">
+        <span class="field-error" id="edit-name-error" aria-live="polite"></span>
+      </label>
+      <label class="hh-field">
+        <span class="hh-label">How do you track it?</span>
+        <select class="hh-select" id="edit-type">
+          <option value="boolean">Tick it off</option>
+          <option value="quantitative">Count it</option>
+          <option value="duration">Time it</option>
+          <option value="reduction">Keep under a limit</option>
+        </select>
+      </label>
+      <fieldset class="measure-fields" id="edit-measure" hidden>
+        <label class="hh-field">
+          <span class="hh-label" id="edit-target-label">Daily target</span>
+          <input class="hh-input" type="number" id="edit-target" min="0" step="any" inputmode="decimal">
+        </label>
+        <label class="hh-field" id="edit-unit-field">
+          <span class="hh-label">Unit</span>
+          <input class="hh-input" id="edit-unit" maxlength="20" list="unit-suggestions" autocomplete="off">
+        </label>
+      </fieldset>
+      <fieldset class="gentle-fields" id="edit-gentle-fields">
+        <legend class="hh-label">Gentle version <small>(optional)</small></legend>
+        <label class="hh-field" id="edit-gentle-value-field">
+          <span class="hh-label">Gentle minimum</span>
+          <input class="hh-input" type="number" id="edit-gentle" min="0" step="any" inputmode="decimal">
+        </label>
+        <label class="hh-field">
+          <span class="hh-label">In your words</span>
+          <input class="hh-input" id="edit-gentle-label" maxlength="80" autocomplete="off">
+        </label>
+      </fieldset>
+      <fieldset class="schedule-fields" id="edit-schedule">
+        <legend class="hh-label">How often?</legend>
+        <label class="radio-row"><input type="radio" name="schedule-mode" value="weekdays"> Certain days</label>
+        <div class="weekday-picker" role="group" aria-label="Days this habit is due">
+          <label><input type="checkbox" name="weekday" value="0"> Mon</label>
+          <label><input type="checkbox" name="weekday" value="1"> Tue</label>
+          <label><input type="checkbox" name="weekday" value="2"> Wed</label>
+          <label><input type="checkbox" name="weekday" value="3"> Thu</label>
+          <label><input type="checkbox" name="weekday" value="4"> Fri</label>
+          <label><input type="checkbox" name="weekday" value="5"> Sat</label>
+          <label><input type="checkbox" name="weekday" value="6"> Sun</label>
+        </div>
+        <label class="radio-row"><input type="radio" name="schedule-mode" value="weekly"> A goal for the week</label>
+        <label class="hh-field">
+          <span class="hh-label">Days a week</span>
+          <select class="hh-select" id="edit-goal">
+            <option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option>
+            <option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option>
+            <option value="7">Every day</option>
+          </select>
+        </label>
+        <label class="radio-row"><input type="radio" name="schedule-mode" value="monthly"> A goal for the month</label>
+        <label class="hh-field">
+          <span class="hh-label">Days in a month</span>
+          <input class="hh-input" type="number" id="edit-monthly" min="1" max="31" value="12" inputmode="numeric">
+        </label>
+        <label class="radio-row"><input type="radio" name="schedule-mode" value="interval"> Every few days</label>
+        <label class="hh-field">
+          <span class="hh-label">Every how many days?</span>
+          <input class="hh-input" type="number" id="edit-interval" min="2" max="30" value="2" inputmode="numeric">
+        </label>
+        <p class="field-error" id="edit-schedule-error" aria-live="polite"></p>
+      </fieldset>
+
+      <details class="more-options">
+        <summary>More options <small>icon, time, stretch, reminder, reason</small></summary>
+        <div class="more-body">
+          <div class="hh-field">
+            <span class="hh-label" id="edit-icon-label">Icon</span>
+            <div class="emoji-picker" id="edit-emoji" role="radiogroup" aria-labelledby="edit-icon-label"></div>
+          </div>
+          <label class="hh-field">
+            <span class="hh-label">When?</span>
+            <select class="hh-select" id="edit-time">
+              <option value="anytime">Anytime</option>
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option>
+            </select>
+          </label>
+          <label class="hh-field" id="edit-stretch-field" hidden>
+            <span class="hh-label">Stretch target <small>(optional)</small></span>
+            <input class="hh-input" type="number" id="edit-stretch" min="0" step="any" inputmode="decimal">
+          </label>
+          <div class="hh-field">
+            <label class="hh-label" for="edit-remind">Reminder <small>(optional)</small></label>
+            <div class="reminder-row">
+              <input class="hh-input" type="time" id="edit-remind">
+              <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" id="edit-remind-clear">No reminder</button>
+            </div>
+          </div>
+          <label class="hh-field">
+            <span class="hh-label">Category</span>
+            <select class="hh-select" id="edit-category">
+              <option value="general">General</option><option value="health">Health</option>
+              <option value="fitness">Fitness</option><option value="mind">Mind</option>
+              <option value="learning">Learning</option><option value="home">Home</option>
+              <option value="money">Money</option><option value="social">Social</option>
+              <option value="digital">Screen and digital</option>
+            </select>
+          </label>
+          <label class="hh-field">
+            <span class="hh-label">Companion</span>
+            <select class="hh-select" id="edit-companion"></select>
+            <span class="hh-help">Automatic means the companion for this habit's category.</span>
+          </label>
+          <label class="hh-field">
+            <span class="hh-label">How hard is it?</span>
+            <select class="hh-select" id="edit-difficulty">
+              <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+            </select>
+          </label>
+          <label class="hh-field">
+            <span class="hh-label">Why it matters <small>(optional)</small></span>
+            <textarea class="hh-input" id="edit-reason" maxlength="200" rows="2"></textarea>
+          </label>
+        </div>
+      </details>
+
+      <p class="form-summary" id="edit-summary" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" id="edit-pause">Pause</button>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm dialog-archive" type="button" id="edit-archive">Archive habit</button>
+        <span class="dialog-spacer"></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-close-dialog>Cancel</button>
+        <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit" id="edit-save">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="flourish-dialog flourish-dialog--small" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="dialog-form">
+      <h2 id="confirm-title">Archive this habit?</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <span class="dialog-spacer"></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-close-dialog>Keep it</button>
+        <button class="hh-btn hh-btn--primary hh-btn--sm" type="button" id="confirm-yes">Archive</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>

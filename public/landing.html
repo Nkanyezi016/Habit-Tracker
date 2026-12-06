@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Flourish helps you build better habits with motivational companions, adaptive habits and Gentle Mode. Small steps, beautiful transformations.">
+  <meta property="og:title" content="Flourish: small steps, beautiful transformations">
+  <meta property="og:description" content="Build better habits, grow alongside adorable companions, one small step at a time.">
+  <meta property="og:image" content="assets/brand/flourish-butterfly.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Flourish | Become who you want to be, little by little</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/landing.js" defer></script>
+</head>
+<body class="landing">
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="/" aria-label="Flourish home">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <ul class="hh-nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#companions">Companions</a></li>
+        <li><a href="#gentle">Gentle Mode</a></li>
+        <li><a href="#growth">Growth</a></li>
+      </ul>
+      <div class="hh-nav-end">
+        <a class="hh-btn hh-btn--ghost hh-btn--sm" href="login.html" data-log-in>Log in</a>
+        <a class="hh-btn hh-btn--primary hh-btn--sm" href="login.html?mode=register" data-start>Start flourishing</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="landing-hero">
+      <div class="hh-container landing-hero-grid">
+        <div class="hero-copy">
+          <span class="hh-tagline-pill">Small steps. Beautiful transformations.</span>
+          <h1>Become who you want to be, <span class="hh-marker">little by little</span>.</h1>
+          <p class="hero-lede">Build better habits, grow alongside adorable companions and discover a healthier, happier and more consistent version of yourself — one small step at a time.</p>
+
+          <div class="hero-actions">
+            <a class="hh-btn hh-btn--primary" href="login.html?mode=register" data-start-hero>Start flourishing</a>
+            <a class="hh-btn hh-btn--ghost" href="login.html" data-log-in-hero>Log in</a>
+          </div>
+
+          <!-- Reserved for a future demo entry point. Keep hidden until the demo is wired to a working flow. -->
+          <div class="demo-slot" data-demo-slot hidden></div>
+        </div>
+
+        <div class="hero-art" aria-hidden="false">
+          <div class="hero-mark">
+            <img class="hero-butterfly" src="assets/brand/flourish-butterfly.png" alt="The Flourish logo: a blue butterfly" width="512" height="512">
+          </div>
+          <svg class="botanical botanical--left" viewBox="0 0 120 180" aria-hidden="true" focusable="false">
+            <path d="M60 178 C58 130 62 90 56 40" class="stem"/>
+            <path d="M58 140 C30 128 18 108 22 84 C44 92 56 110 58 140Z" class="leaf"/>
+            <path d="M60 110 C84 98 98 76 96 50 C74 58 62 78 60 110Z" class="leaf leaf--light"/>
+            <path d="M56 70 C40 60 34 44 36 26 C50 34 58 48 56 70Z" class="leaf"/>
+          </svg>
+          <svg class="botanical botanical--right" viewBox="0 0 120 180" aria-hidden="true" focusable="false">
+            <path d="M60 178 C64 128 56 92 66 40" class="stem"/>
+            <path d="M62 132 C90 120 102 100 98 76 C76 84 64 102 62 132Z" class="leaf leaf--light"/>
+            <path d="M64 92 C80 82 86 66 84 48 C68 56 60 72 64 92Z" class="leaf"/>
+          </svg>
+          <div class="hero-pets" aria-hidden="true">
+            <img src="assets/pets/bunny.png" alt="">
+            <img src="assets/pets/shiba.png" alt="">
+            <img src="assets/pets/cat.png" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" aria-labelledby="preview-heading">
+      <div class="hh-container">
+        <h2 id="preview-heading" class="section-title">A day on your board</h2>
+        <p class="section-lede">Tick off what you did, see your streak grow, and check on your buddies. Here is what a day looks like.</p>
+
+        <figure class="dashboard-preview hh-sketch" aria-label="Example of the Today page with sample habits">
+          <div class="preview-bar">
+            <span>Today</span>
+            <span class="hh-badge hh-badge--mint">Example</span>
+          </div>
+          <div class="preview-body">
+            <div class="progress-panel preview-progress">
+              <div class="progress-copy">
+                <strong>Nice going!</strong>
+                <span>A little progress is still progress.</span>
+              </div>
+              <div class="streak-callout"><span class="fire" aria-hidden="true">🔥</span><span>12</span><small>day streak</small></div>
+              <div class="progress-count">2/3</div>
+              <div class="progress-track"><div class="progress-fill" style="width: 66%"></div></div>
+            </div>
+
+            <div class="preview-habits">
+              <div class="habit-row hh-sketch is-done">
+                <span class="habit-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="habit-emoji">💧</span>
+                <div class="habit-name">Drink water<small>Done for the day</small></div>
+                <span class="streak-badge"><span class="fire" aria-hidden="true">🔥</span> 12 days</span>
+              </div>
+              <div class="habit-row hh-sketch is-done">
+                <span class="habit-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="habit-emoji">📖</span>
+                <div class="habit-name">Read a few pages<small>Done for the day</small></div>
+                <span class="streak-badge"><span class="fire" aria-hidden="true">🔥</span> 3 weeks</span>
+              </div>
+              <div class="habit-row hh-sketch">
+                <span class="habit-check" aria-hidden="true"></span>
+                <span class="habit-emoji">🧘</span>
+                <div class="habit-name">Stretch<small>A small step counts</small></div>
+                <span class="streak-badge is-zero"><span class="fire" aria-hidden="true">🔥</span> 0 days</span>
+              </div>
+            </div>
+
+            <div class="preview-pet pet-card pet--happy">
+              <div class="pet-stage">
+                <img src="assets/pets/bunny.png" alt="Biscuit, a bunny, feeling happy">
+                <span class="pet-badge">😄 Happy</span>
+              </div>
+              <h3 class="pet-name">Biscuit</h3>
+              <p class="pet-line">Biscuit is glowing. 12 days and counting!</p>
+            </div>
+          </div>
+          <figcaption>Sample habits for illustration. Your own board shows your habits.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="landing-section landing-section--tint" id="how" aria-labelledby="how-heading">
+      <div class="hh-container">
+        <h2 id="how-heading" class="section-title">Habit tracking, kept simple</h2>
+        <p class="section-lede">Pick the habits you want to keep. Each day, tick what you did. Your streak grows with every day you show up, and past days stay in your history.</p>
+        <ol class="steps">
+          <li class="step hh-sketch">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3>Plant a habit</h3>
+            <p>Name it, add a small icon if you like, and choose how often: every day, or a few days a week.</p>
+          </li>
+          <li class="step hh-sketch">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3>Tick it off</h3>
+            <p>One tap per habit. Did something you did not plan? Log it as an activity, and make it a habit if it sticks.</p>
+          </li>
+          <li class="step hh-sketch">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3>Look back</h3>
+            <p>Week and month views show what you finished and where you were consistent, without judging the gaps.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="landing-section" id="companions" aria-labelledby="companions-heading">
+      <div class="hh-container companions">
+        <div>
+          <h2 id="companions-heading" class="section-title">Companions who notice</h2>
+          <p class="section-lede">Choose up to three buddies and give them names. They respond to how your habits are going: happy when you are on track, a little sad when you have missed a few, and always glad to see you back.</p>
+        </div>
+        <ul class="companion-grid" aria-label="The six companions">
+          <li><img src="assets/pets/bunny.png" alt=""><span>Bunny</span></li>
+          <li><img src="assets/pets/cat.png" alt=""><span>Kitty</span></li>
+          <li><img src="assets/pets/dog.png" alt=""><span>Puppy</span></li>
+          <li><img src="assets/pets/panda.png" alt=""><span>Panda</span></li>
+          <li><img src="assets/pets/penguin.png" alt=""><span>Penguin</span></li>
+          <li><img src="assets/pets/shiba.png" alt=""><span>Shiba</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="landing-section landing-section--tint" id="gentle" aria-labelledby="gentle-section-heading">
+      <div class="hh-container gentle">
+        <div>
+          <h2 id="gentle-section-heading" class="section-title">Habits that bend, not break</h2>
+          <p class="section-lede">Life changes, and your habits can change with it. Pick every day, five, three or one day a week. A weekly habit counts weeks that met your goal, so one busy day does not undo a good week.</p>
+        </div>
+        <aside class="gentle-note hh-sketch" aria-labelledby="gentle-heading">
+          <h3 id="gentle-heading">Gentle Mode</h3>
+          <p>Turn it on from the Today page for a softer week. Your buddies use kinder words, and one missed day in a streak is forgiven.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="landing-section" id="growth" aria-labelledby="growth-heading">
+      <div class="hh-container">
+        <h2 id="growth-heading" class="section-title">See the shape of your progress</h2>
+        <p class="section-lede">The week and month views show things done, habits completed, your completion rate, active and perfect days, and your best day, with a daily chart and each habit's streak.</p>
+
+        <figure class="growth-preview hh-sketch" aria-label="Example of the week view with sample data">
+          <div class="preview-bar">
+            <span>This week</span>
+            <span class="hh-badge hh-badge--butter">Example</span>
+          </div>
+          <div class="growth-stats">
+            <div class="stat-card"><span>Things done</span><strong>14</strong><small>11 habits · 3 activities</small></div>
+            <div class="stat-card"><span>Completion rate</span><strong>78%</strong><small>of your weekly goals</small></div>
+            <div class="stat-card is-fire"><span>🔥 Current streak</span><strong>6 days</strong><small>in a row, up to today</small></div>
+          </div>
+          <div class="growth-bars" aria-hidden="true">
+            <span style="--h: 60%"><b>Mon</b></span>
+            <span style="--h: 90%"><b>Tue</b></span>
+            <span style="--h: 40%"><b>Wed</b></span>
+            <span style="--h: 80%"><b>Thu</b></span>
+            <span style="--h: 100%"><b>Fri</b></span>
+            <span style="--h: 70%"><b>Sat</b></span>
+            <span style="--h: 30%"><b>Sun</b></span>
+          </div>
+          <figcaption>Sample numbers for illustration.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-heading">
+      <div class="hh-container closing-inner">
+        <img class="closing-butterfly" src="assets/brand/flourish-butterfly.png" alt="" width="96" height="96">
+        <p class="closing-slogan" id="closing-heading">Small steps. Beautiful transformations.</p>
+        <div class="hero-actions">
+          <a class="hh-btn hh-btn--primary" href="login.html?mode=register" data-start-closing>Start flourishing</a>
+          <a class="hh-btn hh-btn--ghost" href="login.html" data-log-in-closing>Log in</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="hh-container landing-footer-inner">
+      <a class="hh-logo" href="/">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="24" height="24">
+        Flourish
+      </a>
+      <span>Small steps. Beautiful transformations.</span>
+      <nav aria-label="Footer">
+        <a href="login.html">Log in</a>
+        <a href="login.html?mode=register">Create an account</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Analysis | Flourish</title>
+  <meta name="description" content="Flourish helps you build better habits with motivational companions, one small step at a time.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/analysis.js" defer></script>
+</head>
+<body>
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="index.html" aria-label="Flourish home">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <ul class="hh-nav-links" aria-label="Main">
+        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="settings.html" data-nav="settings">Settings</a></li>
+        <li><a href="index.html#add-habit" data-add-habit>Add habit</a></li>
+      </ul>
+      <div class="hh-nav-end">
+        <span class="hh-badge hh-badge--mint" data-date-stamp>Today</span>
+        <span class="nav-user" data-user-name></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-sign-out>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hh-container app-main">
+    <section class="tracker" aria-labelledby="analysis-heading">
+      <div class="tracker-panel hh-board">
+        <div class="hh-board-bar">
+          <span>Flourish, your look-back</span>
+        </div>
+
+        <div class="analysis-head">
+          <div>
+            <span class="hh-tagline-pill">Look how far you've come</span>
+            <h1 id="analysis-heading">Your <span class="hh-marker">progress</span></h1>
+          </div>
+          <div class="range-controls">
+            <div class="hh-toggle" role="tablist" aria-label="Choose a range">
+              <button type="button" role="tab" data-range="week" aria-selected="true">Week</button>
+              <button type="button" role="tab" data-range="month" aria-selected="false">Month</button>
+            </div>
+            <div class="range-nav" aria-label="Move between periods">
+              <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-step="-1" aria-label="Previous period">←</button>
+              <span class="range-label" data-range-label aria-live="polite">This week</span>
+              <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-step="1" aria-label="Next period">→</button>
+              <button class="hh-btn hh-btn--primary hh-btn--sm" type="button" data-reset>Now</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="form-message" data-error role="status"></p>
+
+        <div class="stat-grid" data-stats aria-live="polite"></div>
+
+        <p class="best-day" data-best-day hidden></p>
+
+        <section class="chart-card hh-sketch" aria-labelledby="chart-heading">
+          <header>
+            <h2 id="chart-heading">Things done each day</h2>
+            <div class="legend" aria-hidden="true">
+              <span><i class="lg-habit"></i>Habits</span>
+              <span><i class="lg-activity"></i>Activities</span>
+            </div>
+          </header>
+          <div data-chart>
+            <div class="hh-loader">
+              <img src="assets/brand/flourish-butterfly.png" alt="">
+              <span>Gathering your week…</span>
+            </div>
+          </div>
+          <p class="chart-note">Future days stay empty until they arrive.</p>
+        </section>
+
+        <section class="chart-card hh-sketch" aria-labelledby="habits-heading">
+          <header>
+            <h2 id="habits-heading">Habits completed</h2>
+          </header>
+          <div data-habits></div>
+        </section>
+
+        <section class="chart-card hh-sketch" aria-labelledby="activities-heading">
+          <header>
+            <h2 id="activities-heading">Things you did</h2>
+          </header>
+          <div data-activities></div>
+        </section>
+
+        <p class="tracker-note">Numbers count days up to today. <strong>Small steps add up.</strong></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Main">
+    <a href="index.html" data-nav="today"><span aria-hidden="true">🌿</span> Today</a>
+    <a href="analysis.html" data-nav="growth" aria-current="page"><span aria-hidden="true">📈</span> My Growth</a>
+    <a href="index.html#add-habit" data-add-habit><span aria-hidden="true">＋</span> Add habit</a>
+  </nav>
+</body>
+</html>

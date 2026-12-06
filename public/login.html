@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Sign in to Flourish, or create an account and choose your motivational buddies.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Sign in | Flourish</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/login.js" defer></script>
+</head>
+<body>
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="/" aria-label="Flourish, back to the welcome page">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <div class="hh-nav-end">
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <section class="auth-panel hh-board" aria-labelledby="auth-heading">
+      <div class="hh-board-bar">
+        <span>Flourish, sign in</span>
+      </div>
+
+      <div class="auth-step" id="account-step" hidden>
+        <span class="hh-tagline-pill">Small steps</span>
+        <h1 id="auth-heading"><span data-heading-lead>Welcome</span> <span class="hh-marker" data-heading-word>back</span>.</h1>
+        <p class="hh-welcome" data-mode-copy>Sign in to see your buddies and today's habits.</p>
+
+        <div class="hh-toggle auth-tabs" role="tablist" aria-label="Sign in or create an account">
+          <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form" data-mode="login">Sign in</button>
+          <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="auth-form" data-mode="register">Create account</button>
+        </div>
+
+        <p class="form-summary" id="form-summary" role="alert"></p>
+
+        <form class="auth-form" id="auth-form" novalidate>
+          <label class="hh-field" data-register-only hidden>
+            <span class="hh-label">Your name</span>
+            <input class="hh-input" name="name" id="field-name" autocomplete="name" maxlength="40" aria-describedby="error-name">
+            <span class="field-error" id="error-name"></span>
+          </label>
+
+          <label class="hh-field">
+            <span class="hh-label">Email</span>
+            <input class="hh-input" type="email" name="email" id="field-email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="error-email" required>
+            <span class="field-error" id="error-email"></span>
+          </label>
+
+          <div class="hh-field">
+            <label class="hh-label" for="field-password">Password</label>
+            <span class="password-field">
+              <input class="hh-input" type="password" name="password" id="field-password" autocomplete="current-password" aria-describedby="hint-password error-password" required>
+              <button class="password-toggle" type="button" id="password-toggle" aria-controls="field-password" aria-pressed="false">Show</button>
+            </span>
+            <span class="hh-help" id="hint-password" data-register-only hidden>At least 8 characters.</span>
+            <span class="field-error" id="error-password"></span>
+          </div>
+
+          <button class="hh-btn hh-btn--primary hh-btn--block" type="submit" id="auth-submit">Sign in</button>
+        </form>
+        <p class="auth-message" id="auth-message" role="status"></p>
+      </div>
+
+    </section>
+  </main>
+</body>
+</html>
