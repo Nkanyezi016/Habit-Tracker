@@ -516,7 +516,7 @@ function gentleGoalFor(cfg) {
 // The daily view: habits for `day`, activities logged that day, progress and streaks.
 // The daily view: habits for `day`, activities logged that day, progress and streaks.
 // `priorities` is the list of habit ids the person chose to focus on for the day (up to two).
-export function computeToday({ habits, completions = [], progress = [], today, day, rest = new Set(), gentle = false, priorities = [] }) {
+export function computeToday({ habits, completions = [], progress = [], today, day, rest = new Set(), gentle = false, priorities = [], allHabits = false }) {
   const log = buildLog(completions, progress);
   const chosen = new Set(priorities);
 
@@ -576,7 +576,7 @@ export function computeToday({ habits, completions = [], progress = [], today, d
         bestFullStreak: Math.max(bestFull, fullStreak.count)
       };
     })
-    .filter((row) => row.due || row.done || row.paused);
+    .filter((row) => allHabits || row.due || row.done || row.paused);
 
   const activityRows = habits
     .filter((habit) => habit.kind === 'activity' && isActiveOn(habit, day) && asEntry(log.get(habit.id)).ticks.has(day))
