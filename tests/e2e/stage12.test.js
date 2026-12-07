@@ -78,11 +78,11 @@ describe('onboarding: Show other ideas', () => {
   });
 });
 
-describe('Today: the helper', () => {
+describe('Habits: the helper', () => {
   test('the helper suggests a checklist, and adds only what is ticked', async () => {
     await registerNew('Omar');
     await skipOnboarding();
-    await page.goto(url('/index.html'));
+    await page.goto(url('/habits.html'));
     await page.waitForSelector('[data-assistant-form]');
     await page.fill('[data-assistant-input]', 'I cannot sleep and I scroll on my phone at night');
     await page.getByRole('button', { name: 'Suggest steps' }).click();
@@ -99,7 +99,7 @@ describe('Today: the helper', () => {
 
     await items.first().locator('input').check();
     await page.getByRole('button', { name: 'Add selected' }).click();
-    await page.waitForFunction(() => /Added 1 to your list/.test(document.querySelector('[data-assistant-status]').textContent));
+    await page.waitForFunction(() => /Added 1 to your account/.test(document.querySelector('[data-assistant-status]').textContent));
     await page.waitForFunction((name) => document.querySelector('#habit-list').textContent.includes(name), firstName);
     assert.equal(await page.locator('[data-assistant-items] input:checked').count(), 0, 'added ideas leave the checklist');
   });
