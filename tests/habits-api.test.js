@@ -288,3 +288,15 @@ describe('analysis and empty accounts', () => {
     assert.equal(res.body.month.percent, 0);
   });
 });
+
+test('the Habits page can request off-day habits without changing daily statistics', async () => {
+  const c = await user('all-habits');
+  const id = await makeHabit(c, { name: 'Monday walk', scheduleMode: 'weekdays', scheduleDays: [0] });
+  const standard = await c.get(`/api/today?${q}&day=${TODAY}`);
+  const expanded = await c.get(`/api/today?${q}&day=${TODAY}&allHabits=1`);
+  assert.equal(standard.status, 200);
+  assert.equal(expanded.status, 200);
+  assert.equal(standard.body.habits.some(row => row.id === id), false);
+  assert.equal(expanded.body.habits.find(row => row.id === id).due, false);
+  assert.deepEqual(expanded.body.progress, standard.body.progress);
+});
