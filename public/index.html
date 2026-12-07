@@ -24,10 +24,10 @@
   <script src="js/collection.js" defer></script>
   <script src="js/tracker.js" defer></script>
   <script src="js/wellbeing.js" defer></script>
-  <script src="js/assistant.js" defer></script>
+  <link rel="stylesheet" href="css/navigation.css">
 </head>
-<body class="today-page">
-  <a class="skip-link" href="#main">Skip to today's habits</a>
+<body class="app-navigation today-page">
+  <a class="skip-link" href="#main">Skip to today</a>
 
   <header class="hh-nav">
     <div class="hh-container hh-nav-inner">
@@ -36,12 +36,13 @@
         Flourish
       </a>
       <ul class="hh-nav-links" aria-label="Main">
-        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="index.html" data-nav="today" aria-current="page">Today</a></li>
+        <li><a href="habits.html" data-nav="habits">Habits</a></li>
         <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
-        <li><a href="#add-habit" data-add-habit>Add habit</a></li>
         <li><a href="challenges.html" data-nav="quests">Quests</a></li>
         <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
         <li><a href="focus.html" data-nav="focus">Focus</a></li>
+        <li><a href="report.html" data-nav="report">Report</a></li>
         <li><a href="settings.html" data-nav="settings">Settings</a></li>
       </ul>
       <div class="hh-nav-end">
@@ -166,30 +167,9 @@
               <div class="companion-explore" id="companion-explore" data-companion-explore hidden></div>
             </section>
 
-            <section class="assistant-card" aria-labelledby="assistant-heading">
-              <h2 id="assistant-heading">Ask Flourish for ideas</h2>
-              <p class="ob-help">Tell me what is getting in the way, and I will suggest small steps. Nothing is added until you tick it and confirm.</p>
-              <div class="assistant-log" data-assistant-log aria-live="polite"></div>
-              <form class="assistant-form" data-assistant-form>
-                <label class="hh-label" for="assistant-input">What would you like help with?</label>
-                <textarea id="assistant-input" class="hh-input" rows="2" maxlength="500" data-assistant-input placeholder="For example: I can't sleep and I keep scrolling at night"></textarea>
-                <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit">Suggest steps</button>
-              </form>
-              <form class="assistant-checklist" data-assistant-checklist hidden>
-                <fieldset>
-                  <legend>Choose what to add</legend>
-                  <ul class="assistant-items" data-assistant-items></ul>
-                </fieldset>
-                <div class="assistant-actions">
-                  <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit" data-assistant-add>Add selected</button>
-                  <p class="ob-help" data-assistant-status aria-live="polite"></p>
-                </div>
-              </form>
-            </section>
-
             <section id="habits" class="habits-section" aria-labelledby="day-heading">
               <div class="day-controls">
-                <h2 id="day-heading">Your day</h2>
+                <h2 id="day-heading">What you did</h2>
                 <div class="day-navigation" aria-label="Date navigation">
                   <button class="hh-btn hh-btn--ghost hh-btn--sm" id="previous-week" type="button">← Previous week</button>
                   <button class="hh-btn hh-btn--primary hh-btn--sm" id="go-today" type="button">Today</button>
@@ -200,15 +180,14 @@
 
               <p class="gentle-status" data-gentle-status hidden>Gentle Mode is on. Your standard goals have not changed. <a href="settings.html#sec-gentle">Change it in Settings</a>.</p>
 
+              <p class="hh-help">Log one-time activities here. To tick or manage your recurring habits, visit <a href="habits.html">Habits</a>.</p>
               <div class="habit-tools">
                 <label class="search-field">
-                  <span class="hh-label">Search habits</span>
-                  <input class="hh-input" type="search" id="habit-search" placeholder="Search by name" autocomplete="off" maxlength="50">
+                  <span class="hh-label">Search activities</span>
+                  <input class="hh-input" type="search" id="habit-search" placeholder="Search activities" autocomplete="off" maxlength="50">
                 </label>
-                <div class="filter-chips" role="group" aria-label="Show habits">
+                <div class="filter-chips" role="group" aria-label="Show activities">
                   <button type="button" class="filter-chip" aria-pressed="true" data-filter="all">All</button>
-                  <button type="button" class="filter-chip" aria-pressed="false" data-filter="todo">To do</button>
-                  <button type="button" class="filter-chip" aria-pressed="false" data-filter="done">Done</button>
                 </div>
               </div>
 
@@ -220,14 +199,9 @@
               </div>
             </section>
 
-            <details class="fold todo-panel hh-sketch" id="todo-panel">
-              <div class="todo-head">
-                <div>
-                  <summary><h2 id="todo-heading">One-time tasks</h2></summary>
-                  <p class="todo-note" id="todo-note">Things to do once. They are separate from your recurring habits.</p>
-                </div>
-                <span class="todo-count" id="todo-count" aria-live="polite">0/0</span>
-              </div>
+            <details class="fold todo-panel hh-sketch" id="todo-panel" open>
+              <summary class="todo-head"><h2 id="todo-heading">One-time tasks</h2> <span class="todo-count" id="todo-count" aria-live="polite">0/0</span></summary>
+              <p class="todo-note" id="todo-note">Things to do once. They are separate from your recurring habits.</p>
               <form class="todo-form" id="todo-form">
                 <label class="sr-only" for="todo-text">New one-time task</label>
                 <input class="hh-input" id="todo-text" maxlength="120" placeholder="Add a one-time task for this day" autocomplete="off">
@@ -238,22 +212,25 @@
             </details>
           </div>
 
-          <aside class="dash-side" aria-label="Recent and settings">
-            <details class="fold recent-panel hh-sketch" id="recent-panel">
+          <aside class="dash-side" aria-label="Accomplishments and activities">
+            <details class="fold recent-panel hh-sketch" id="recent-panel" open>
               <summary><h2 id="recent-heading">Recently ticked</h2></summary>
+              <h3>Completed habits for this day</h3>
+              <ul class="recent-list" data-completed></ul>
+              <h3>Recent history</h3>
               <ul class="recent-list" data-recent></ul>
               <p class="empty-note" data-recent-empty hidden>Ticked habits will show up here.</p>
             </details>
 
-            <details class="fold add-panel hh-sketch" id="add-habit">
-              <summary><h2 id="add-heading">Plant a new habit</h2></summary>
+            <details class="fold add-panel hh-sketch" id="add-habit" open>
+              <summary><h2 id="add-heading">Log something you did</h2></summary>
               <form class="add-form" id="add-form" novalidate>
                 <label class="hh-field name-field">
-                  <span class="hh-label">Habit name</span>
-                  <input class="hh-input" id="habit-name" name="habit" maxlength="50" placeholder="For example, drink water" autocomplete="off">
+                  <span class="hh-label">What did you do?</span>
+                  <input class="hh-input" id="habit-name" name="habit" maxlength="50" placeholder="For example, went for a walk" autocomplete="off">
                 </label>
 
-                <div class="hh-field kind-field">
+                <div class="hh-field kind-field" hidden>
                   <span class="hh-label" id="kind-label">What is it?</span>
                   <div class="hh-toggle kind-toggle" id="kind-toggle" role="radiogroup" aria-labelledby="kind-label">
                     <button type="button" role="radio" aria-checked="true" class="is-on" data-kind="habit">Habit <small>repeats</small></button>
@@ -366,27 +343,11 @@
                   </div>
                 </details>
 
-                <button class="hh-btn hh-btn--primary hh-btn--block" type="submit">Add habit +</button>
+                <button class="hh-btn hh-btn--primary hh-btn--block" type="submit">Log activity +</button>
               </form>
               <p class="form-message" id="form-message" role="status">Keep it small. Small habits stick around.</p>
             </details>
 
-            <details class="fold reminder-card hh-sketch" id="reminder-panel">
-              <summary><h2 id="reminder-heading">Reminders</h2></summary>
-              <div>
-                <p data-reminder-copy>Get a nudge every 2 hours, and at the time you set on each habit.</p>
-              </div>
-              <div class="reminder-actions">
-                <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-reminder-toggle>Turn on reminders</button>
-                <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-reminder-test hidden>Send a test</button>
-              </div>
-            </details>
-
-            <details class="archive-panel" id="archive-panel">
-              <summary>Archived habits <span data-archive-count></span></summary>
-              <ul class="archive-list" data-archived></ul>
-              <p class="empty-note" data-archived-empty hidden>Nothing archived. Habits you remove can be brought back here.</p>
-            </details>
           </aside>
         </div>
 
@@ -396,10 +357,14 @@
   </main>
 
   <nav class="mobile-nav" aria-label="Main">
-    <a href="index.html" data-nav="today" aria-current="page"><span aria-hidden="true">🌿</span> Today</a>
-    <a href="analysis.html" data-nav="growth"><span aria-hidden="true">📈</span> My Growth</a>
-    <a href="challenges.html" data-nav="quests"><span aria-hidden="true">🎯</span> Quests</a>
-    <a href="#add-habit" data-add-habit><span aria-hidden="true">＋</span> Add habit</a>
+    <a href="index.html" data-nav="today" aria-current="page"><span aria-hidden="true">🌿</span>Today</a>
+    <a href="habits.html" data-nav="habits"><span aria-hidden="true">🌱</span>Habits</a>
+    <a href="analysis.html" data-nav="growth"><span aria-hidden="true">📈</span>My Growth</a>
+    <a href="challenges.html" data-nav="quests"><span aria-hidden="true">🎯</span>Quests</a>
+    <a href="achievements.html" data-nav="achievements"><span aria-hidden="true">🏆</span>Achievements</a>
+    <a href="focus.html" data-nav="focus"><span aria-hidden="true">⏳</span>Focus</a>
+    <a href="report.html" data-nav="report"><span aria-hidden="true">📋</span>Report</a>
+    <a href="settings.html" data-nav="settings"><span aria-hidden="true">⚙️</span>Settings</a>
   </nav>
 
   <dialog class="flourish-dialog" id="edit-dialog" aria-labelledby="edit-title">
