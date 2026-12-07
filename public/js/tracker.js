@@ -6,6 +6,8 @@
   const HH = window.HH;
   if (!HH) return;
   const TODAY = HH.today();
+  const isHabitsPage = document.body.classList.contains("habits-page");
+  const defaultKind = isHabitsPage ? "habit" : "activity";
   const TIMES = [
     ['morning', 'Morning'],
     ['afternoon', 'Afternoon'],
@@ -269,7 +271,7 @@
 
   async function load() {
     const [today, stacks] = await Promise.all([
-      HH.api('GET', `/api/today?day=${state.selectedDay}&today=${TODAY}&hour=${new Date().getHours()}`),
+      HH.api('GET', `/api/today?day=${state.selectedDay}&today=${TODAY}&hour=${new Date().getHours()}${isHabitsPage ? "&allHabits=1" : ""}`),
       HH.api('GET', '/api/habit-stacks').catch(() => ({ stacks: [] }))
     ]);
     state.data = today;
@@ -403,7 +405,7 @@
     const amount = notice.awarded
       .filter((award) => companion && award.petId === companion.id)
       .reduce((sum, award) => sum + award.amount, 0);
-    if (amount > 0 && el.featured.querySelector('.companion-art')) {
+    if (amount > 0 && el.featured?.querySelector('.companion-art')) {
       const float = make('span', 'companion-float', `+${amount} XP`);
       float.setAttribute('aria-hidden', 'true');
       el.featured.append(float);
@@ -414,7 +416,7 @@
       const stageNote = change.stageChanged ? ` · ${change.stage}` : '';
       toast(`${name} reached level ${change.to}${stageNote}!`);
       if (companion && change.petId === companion.id) {
-        const art = el.featured.querySelector('.companion-art');
+        const art = el.featured?.querySelector('.companion-art');
         if (art && !reducedMotion()) {
           art.className = 'companion-art is-celebrate';
           setTimeout(() => { art.className = `companion-art is-${companion.message.animation}`; }, 2200);
@@ -560,7 +562,7 @@
         bubble.textContent = res.reaction.text;
         bubble.setAttribute('aria-live', 'polite');
       }
-      const art = el.featured.querySelector('.companion-art');
+      const art = el.featured?.querySelector('.companion-art');
       if (art) art.className = `companion-art is-${res.reaction.animation}`;
       companionFx(kind);
       clearTimeout(companionView.timer);
@@ -643,11 +645,11 @@
     el.companionExplore.append(list);
   }
 
-  el.companionToggle.addEventListener('click', () => {
+  el.companionToggle?.addEventListener('click', () => {
     companionView.explore = !companionView.explore;
     renderExplore();
   });
-  el.companionExplore.addEventListener('click', (event) => {
+  el.companionExplore?.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-action]');
     if (button) companionAction(button.dataset.action, button.dataset.kind, button.dataset.id);
   });
@@ -662,7 +664,7 @@
 
   function renderHabits() {
     el.habitList.replaceChildren();
-    const all = [...state.data.habits, ...state.data.activities];
+    const all = isHabitsPage ? state.data.habits : state.data.activities;
 
     if (all.length === 0) {
       const empty = make('div', 'empty-state');
@@ -672,8 +674,8 @@
       art.alt = '';
       empty.append(
         art,
-        make('h3', null, 'Your list is ready to grow'),
-        make('p', null, 'Plant one tiny habit below, or log something you did today.')
+        make('h3', null, isHabitsPage ? 'Your list is ready to grow' : 'Nothing logged for this day yet'),
+        make('p', null, isHabitsPage ? 'Plant one tiny habit or ask Flourish for ideas.' : 'Log a small win using the activity form.')
       );
       el.habitList.append(empty);
       return;
@@ -847,6 +849,8 @@
       meta = 'Paused. Not expected until you resume.';
     } else if (gentleDone) {
       meta = 'Small step done · counts toward your minimum';
+    } else if (!item.due && !item.done) {
+      meta = `Not scheduled for this day · ${scheduleText(item)}`;
     } else if (item.done) {
       meta = item.habitType === 'reduction' ? 'Within your limit' : 'Done for the day';
     } else {
@@ -995,6 +999,13 @@
   // ---------- Recent and to-dos ----------
 
   function renderRecent() {
+    const completed = $("[data-completed]");
+    if (completed) {
+      completed.replaceChildren();
+      const done = state.data.habits.filter((habit) => habit.done);
+      if (!done.length) completed.append(make("li", "empty-note", "No habits completed on this day yet."));
+      done.forEach((habit) => completed.append(make("li", null, `${habit.emoji || "✓"} ${habit.name}`)));
+    }
     const recent = state.data.recent || [];
     el.recent.replaceChildren();
     el.recentEmpty.hidden = recent.length > 0;
@@ -1062,9 +1073,9 @@
     }
 
     el.dayHeading.textContent = state.selectedDay === TODAY
-      ? 'Your day'
+      ? (isHabitsPage ? 'All habits' : 'What you did')
       : HH.formatDay(state.selectedDay, { weekday: 'long', month: 'short', day: 'numeric' });
-    el.todoEmpty.textContent = state.selectedDay === TODAY
+    if (el.todoEmpty) el.todoEmpty.textContent = state.selectedDay === TODAY
       ? 'Nothing planned for today yet.'
       : 'Nothing planned for this day.';
   }
@@ -1120,6 +1131,7 @@
   });
 
   async function loadArchived() {
+    if (!el.archivePanel) return;
     try {
       const result = await HH.api('GET', '/api/habits/archived');
       state.archived = result.habits || [];
@@ -1156,7 +1168,7 @@
     });
   }
 
-  el.archivePanel.addEventListener('toggle', () => {
+  el.archivePanel?.addEventListener('toggle', () => {
     if (el.archivePanel.open) loadArchived();
   });
 
@@ -1410,6 +1422,7 @@
 
   // Shows only the fields that apply to the choices made so far.
   function setKind(kind) {
+    kind = defaultKind;
     state.addKind = kind;
     el.kindToggle.querySelectorAll('button').forEach((button) => {
       const on = button.dataset.kind === kind;
@@ -1514,7 +1527,7 @@
         el.addForm.reset();
         state.addEmoji = null;
         buildEmojiPicker(el.emojiPicker, () => state.addEmoji, (value) => { state.addEmoji = value; });
-        setKind('habit');
+        setKind(defaultKind);
         say(isActivity
           ? `Logged "${name}". Tap "Make it a habit" to keep it going.`
           : `Planted "${name}". Your next small step starts today.`, true);
@@ -1529,7 +1542,7 @@
 
   // ---------- One-time tasks ----------
 
-  el.todoForm.addEventListener('submit', (event) => {
+  el.todoForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const text = el.todoText.value.trim();
     if (!text) {
@@ -1564,7 +1577,7 @@
       : 'Get a nudge every 2 hours, and at the time you set on each habit.';
   }
 
-  el.reminderToggle.addEventListener('click', async () => {
+  el.reminderToggle?.addEventListener('click', async () => {
     try {
       if (await HH.reminders.current()) {
         await HH.reminders.disable();
@@ -1577,7 +1590,7 @@
     }
   });
 
-  el.reminderTest.addEventListener('click', async () => {
+  el.reminderTest?.addEventListener('click', async () => {
     try {
       const result = await HH.reminders.test();
       el.reminderCopy.textContent = result.sent
@@ -1601,18 +1614,19 @@
 
   function render() {
     // A brand-new account starts with the add form open. After that it stays closed until opened.
-    if (el.addPanel && state.data.habits.length === 0 && !state.addOpened) {
+    if (isHabitsPage && el.addPanel && state.data.habits.length === 0 && !state.addOpened) {
       el.addPanel.open = true;
       state.addOpened = true;
     }
     renderGentle();
-    renderGreeting();
+    if (el.greeting) renderGreeting();
     renderDayStrip();
-    renderProgress();
-    renderPets();
+    if (el.progressBar) renderProgress();
+    if (el.featured) renderPets();
+    else if (companionView.pending) showRewardFeedback(state.data.companion);
     renderHabits();
-    renderRecent();
-    renderTodos();
+    if (el.recent) renderRecent();
+    if (el.todoList) renderTodos();
     state.justDone = null;
     el.goToday.disabled = state.selectedDay === TODAY;
   }
@@ -1626,7 +1640,7 @@
     const session = await HH.requireSession();
     if (!session) return;
 
-    HH.setupNav(session, 'today');
+    HH.setupNav(session, isHabitsPage ? 'habits' : 'today');
     document.addEventListener('flourish:habits-changed', () => load());
     state.firstName = session.user.name.split(' ')[0];
     state.gentle = Boolean(session.user.gentleMode);
@@ -1634,16 +1648,16 @@
     const welcome = document.querySelector('[data-welcome]');
     if (welcome) welcome.textContent = `Welcome back, ${state.firstName}. Your buddies are glad you're here.`;
     el.dateStamp.textContent = HH.formatDay(TODAY, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-    el.todoEmpty.textContent = 'Nothing planned for today yet.';
+    if (el.todoEmpty) el.todoEmpty.textContent = 'Nothing planned for today yet.';
 
     try {
       const catalog = await HH.api('GET', '/api/catalog');
       state.emojis = catalog.emojis;
       buildEmojiPicker(el.emojiPicker, () => state.addEmoji, (value) => { state.addEmoji = value; });
-      setKind('habit');
+      setKind(defaultKind);
       await load();
       loadArchived();
-      syncReminders().catch(() => {});
+      if (el.reminderToggle) syncReminders().catch(() => {});
     } catch (error) {
       showError(error);
     }
