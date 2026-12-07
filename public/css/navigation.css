@@ -1,0 +1,20 @@
+/* One navigation system for all signed-in pages, including the printable report. */
+.app-navigation .hh-nav-inner { flex-wrap: wrap; height: auto; min-height: 72px; padding-block: 10px; gap: 8px 20px; }
+.app-navigation .hh-nav-links { display: flex; flex-wrap: wrap; gap: 4px 15px; align-items: center; list-style: none; margin: 0; padding: 0; }
+.app-navigation .hh-nav-links a { display: inline-block; padding: 8px 0; text-decoration: none; color: var(--hh-ink); white-space: nowrap; }
+.app-navigation .hh-nav-links a[aria-current="page"], .app-navigation .mobile-nav a[aria-current="page"] { color: var(--hh-violet-deep); font-weight: 700; }
+.app-navigation .mobile-nav { display: none; }
+.habits-page .tracker-panel > .assistant-card { margin: 16px 0 24px; }
+.habits-page .dash-columns { margin-top: 12px; }
+.app-navigation [hidden] { display: none !important; }
+@media (max-width: 719px) {
+  .app-navigation .hh-nav-links { display: none; }
+  .app-navigation .hh-nav-inner { min-height: 56px; }
+  .app-navigation .mobile-nav { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: var(--hh-paper); border-top: 1px solid var(--hh-line); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); }
+  .app-navigation .mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: var(--hh-ink); font-size: 0.72rem; min-height: 48px; border-radius: 9px; }
+  .app-navigation .mobile-nav a span { font-size: 1.05rem; line-height: 1.1; }
+  .app-navigation .mobile-nav a[aria-current="page"] { background: var(--hh-paper-3); }
+  .app-navigation { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .app-navigation .toast { bottom: calc(118px + env(safe-area-inset-bottom)); }
+}
+@media print { .app-navigation { padding-bottom: 0; } .app-navigation .mobile-nav { display: none !important; } }
