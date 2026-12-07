@@ -361,7 +361,7 @@ function loadPriorities(userId, day) {
 }
 
 // Everything the Today page needs for one day.
-function todayPayload(user, day, today, hour = new Date().getHours()) {
+function todayPayload(user, day, today, hour = new Date().getHours(), allHabits = false) {
   const habits = loadHabitGraph(user.id);
   const completions = loadCompletions(user.id);
   const progress = loadProgress(user.id);
@@ -369,7 +369,7 @@ function todayPayload(user, day, today, hour = new Date().getHours()) {
   const log = buildLog(completions, progress);
   const priorities = loadPriorities(user.id, day)
     .filter((id) => habits.some((habit) => habit.id === id && habit.kind === 'habit' && isActiveOn(habit, day)));
-  const data = computeToday({ habits, completions, progress, today, day, rest, gentle: user.gentleMode, priorities });
+  const data = computeToday({ habits, completions, progress, today, day, rest, gentle: user.gentleMode, priorities, allHabits });
 
   const dueLeft = data.progress.total - data.progress.done;
   const pets = listPets(user.id).map((pet) => {
@@ -730,7 +730,7 @@ app.post('/api/assistant', (req, res) => {
 app.get('/api/today', (req, res) => {
   const today = todayFrom(req);
   const day = dayParam(req.query.day, today);
-  res.json(todayPayload(req.user, day, today, hourParam(req.query.hour)));
+  res.json(todayPayload(req.user, day, today, hourParam(req.query.hour), req.query.allHabits === "1"));
 });
 
 app.post('/api/settings', (req, res) => {
