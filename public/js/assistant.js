@@ -1,4 +1,4 @@
-// The Flourish helper on Today. It asks the server for a checklist of small habits and activities, the person ticks
+// The Flourish helper on Habits. It asks the server for a checklist of small habits and activities, the person ticks
 // what they want, and only then are those added. Text is set with textContent only.
 (function () {
   'use strict';
@@ -94,7 +94,7 @@
     current = current.filter((item) => !added.includes(item));
     renderItems(current);
     const parts = [];
-    if (added.length) parts.push(`Added ${added.length} to your list.`);
+    if (added.length) parts.push(`Added ${added.length} to your account. Activities appear on Today; recurring habits appear here.`);
     if (failed.length) parts.push(`Could not add: ${failed.join(', ')}.`);
     status.textContent = parts.join(' ');
     if (added.length) document.dispatchEvent(new CustomEvent('flourish:habits-changed'));
