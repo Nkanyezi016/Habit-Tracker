@@ -14,16 +14,23 @@
   <link rel="stylesheet" href="css/report.css">
   <script src="js/common.js" defer></script>
   <script src="js/report.js" defer></script>
+  <link rel="stylesheet" href="css/navigation.css">
 </head>
-<body class="report-page">
+<body class="app-navigation report-page">
   <a class="skip-link" href="#main">Skip to report</a>
   <header class="hh-nav report-nav">
     <div class="hh-container hh-nav-inner">
       <a class="hh-brand" href="index.html">Flourish</a>
-      <nav class="hh-nav-links" aria-label="Main">
-        <a href="analysis.html">My Growth</a>
-        <a href="index.html">Today</a>
-      </nav>
+      <ul class="hh-nav-links" aria-label="Main">
+        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="habits.html" data-nav="habits">Habits</a></li>
+        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="challenges.html" data-nav="quests">Quests</a></li>
+        <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
+        <li><a href="focus.html" data-nav="focus">Focus</a></li>
+        <li><a href="report.html" data-nav="report" aria-current="page">Report</a></li>
+        <li><a href="settings.html" data-nav="settings">Settings</a></li>
+      </ul>
     </div>
   </header>
   <main id="main" class="rp">
@@ -79,5 +86,15 @@
       <p>Generated from your own history on <span data-generated></span>. Rates count only days a habit was scheduled. Patterns describe what happened and do not show what caused it.</p>
     </footer>
   </main>
+  <nav class="mobile-nav" aria-label="Main">
+    <a href="index.html" data-nav="today"><span aria-hidden="true">🌿</span>Today</a>
+    <a href="habits.html" data-nav="habits"><span aria-hidden="true">🌱</span>Habits</a>
+    <a href="analysis.html" data-nav="growth"><span aria-hidden="true">📈</span>My Growth</a>
+    <a href="challenges.html" data-nav="quests"><span aria-hidden="true">🎯</span>Quests</a>
+    <a href="achievements.html" data-nav="achievements"><span aria-hidden="true">🏆</span>Achievements</a>
+    <a href="focus.html" data-nav="focus"><span aria-hidden="true">⏳</span>Focus</a>
+    <a href="report.html" data-nav="report" aria-current="page"><span aria-hidden="true">📋</span>Report</a>
+    <a href="settings.html" data-nav="settings"><span aria-hidden="true">⚙️</span>Settings</a>
+  </nav>
 </body>
 </html>
