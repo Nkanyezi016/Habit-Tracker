@@ -22,8 +22,9 @@
   <script src="js/common.js" defer></script>
   <script src="js/growth.js" defer></script>
   <script src="js/recent.js" defer></script>
+  <link rel="stylesheet" href="css/navigation.css">
 </head>
-<body class="today-page growth-page">
+<body class="app-navigation today-page growth-page">
   <a class="skip-link" href="#main">Skip to my growth</a>
 
   <header class="hh-nav">
@@ -34,11 +35,12 @@
       </a>
       <ul class="hh-nav-links" aria-label="Main">
         <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="habits.html" data-nav="habits">Habits</a></li>
         <li><a href="analysis.html" data-nav="growth" aria-current="page">My Growth</a></li>
-        <li><a href="index.html#add-habit" data-add-habit>Add habit</a></li>
         <li><a href="challenges.html" data-nav="quests">Quests</a></li>
         <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
         <li><a href="focus.html" data-nav="focus">Focus</a></li>
+        <li><a href="report.html" data-nav="report">Report</a></li>
         <li><a href="settings.html" data-nav="settings">Settings</a></li>
       </ul>
       <div class="hh-nav-end">
@@ -193,9 +195,14 @@
   </main>
 
   <nav class="mobile-nav" aria-label="Main">
-    <a href="index.html" data-nav="today"><span aria-hidden="true">🌿</span> Today</a>
-    <a href="analysis.html" data-nav="growth" aria-current="page"><span aria-hidden="true">📈</span> My Growth</a>
-    <a href="index.html#add-habit" data-add-habit><span aria-hidden="true">＋</span> Add habit</a>
+    <a href="index.html" data-nav="today"><span aria-hidden="true">🌿</span>Today</a>
+    <a href="habits.html" data-nav="habits"><span aria-hidden="true">🌱</span>Habits</a>
+    <a href="analysis.html" data-nav="growth" aria-current="page"><span aria-hidden="true">📈</span>My Growth</a>
+    <a href="challenges.html" data-nav="quests"><span aria-hidden="true">🎯</span>Quests</a>
+    <a href="achievements.html" data-nav="achievements"><span aria-hidden="true">🏆</span>Achievements</a>
+    <a href="focus.html" data-nav="focus"><span aria-hidden="true">⏳</span>Focus</a>
+    <a href="report.html" data-nav="report"><span aria-hidden="true">📋</span>Report</a>
+    <a href="settings.html" data-nav="settings"><span aria-hidden="true">⚙️</span>Settings</a>
   </nav>
 </body>
 </html>

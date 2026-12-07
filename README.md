@@ -8,7 +8,9 @@ Flourish began as *Little by Little*. The look and feel are unchanged; the app h
 ## Welcome page and branding
 
 - The home page at `/` is the sign-in page. Signed-in visitors go straight to the board.
-- The Today page is at `/index.html` and redirects to sign-in when you are not signed in.
+- The Today page is at `/index.html`: wellbeing, companion, daily progress, completed habits, activities and to-dos.
+- The Habits page is at `/habits.html`: the Flourish helper, all active recurring habits, progress controls, creation, editing, archiving and reminders. Both pages require sign-in.
+- All signed-in pages share the same eight desktop and mobile navigation destinations.
 - The butterfly logo is `public/assets/brand/flourish-butterfly.png`, used exactly as supplied (its proportions are not changed). The favicon, the app icons and the Home Screen icon are made from it, centred on the cream background.
 - The brand colours are tokens in `public/css/brand.css`: butterfly blue, deep slate, sage, blush, lavender, butter and warm cream. They sit alongside the original violet and mint palette, which is unchanged.
 
@@ -20,13 +22,13 @@ Flourish began as *Little by Little*. The look and feel are unchanged; the app h
 - **Schedules.** A habit can be due on chosen weekdays (for example Monday, Wednesday and Friday), or have a weekly goal (for example 3 days a week with no fixed days).
 - **Icons.** Pick an emoji for a habit, or choose *No icon*.
 - **Streaks.** Each habit shows its streak with a 🔥. Days a habit is not due, and days you mark as a rest day, do not break it.
-- **Archiving.** Removing a habit archives it. It leaves Today and reminders, but its history stays in your analysis. You can restore it, or delete it for good.
+- **Archiving.** Removing a habit archives it. It leaves the active habit list and reminders, but its history stays in your analysis. You can restore it, or delete it for good.
 - **Analysis.** A week view (Monday to Sunday) and a month view: things done, habits completed, completion rate, active and perfect days, the best day, a daily chart, a per-habit breakdown and a list of what you logged.
 - **Reminders.** Turn on reminders and the server sends a log reminder at the frequency you choose (every 1 to 8 hours, counted from midnight). You can also set a time and weekdays on any habit (for example 07:45 on Monday to Friday). Habit reminders are sent by the server in your own time zone and stop once you tick the habit off, pause, archive it or are on a rest day. You can snooze a habit reminder for 10 minutes, 1 hour or a day, from the notification or the API. Quiet hours apply to all reminders. Optional extras: a Monday 09:00 weekly summary, companion messages, achievement alerts and a gentle comeback reminder after a week away. Each can be turned off in Settings.
 - **To-do list for each day.** Every day has its own list of tasks you can add, tick off, rename and remove.
 - **Progress line.** My Growth shows the last fourteen days as bars, the share of each day's habits you finished. It shows from your first day, so even one finished habit appears.
-- **Ask Flourish.** On Today, describe a problem or a goal in a sentence. The helper suggests a checklist of small habits and activities. You tick the ones you want and confirm, and only then are they added. It is rule-based and runs on your server, so nothing you write is sent to an outside AI service.
-- **Gentle Mode.** A switch in Settings. Today shows a small line when it is on. Buddies use kinder words, and one missed day in a streak is forgiven.
+- **Ask Flourish.** On Habits, describe a problem or a goal in a sentence. The helper suggests a checklist of small habits and activities. You tick the ones you want and confirm, and only then are they added. It is rule-based and runs on your server, so nothing you write is sent to an outside AI service.
+- **Gentle Mode.** A switch in Settings. Habits shows a small line when it is on. Buddies use kinder words, and one missed day in a streak is forgiven.
 
 ## Run it
 
