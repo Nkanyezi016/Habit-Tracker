@@ -331,6 +331,238 @@ const MIGRATIONS = [
                OR id IN (SELECT user_id FROM pets))
       `);
     }
+  },
+  {
+    version: 10,
+    name: 'growth coach: decisions with detail, and habit experiments',
+    up(db) {
+      // Each suggestion the person has decided on. The old per-suggestion states are copied across, then left alone.
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS coach_decisions (
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          rec_key    TEXT    NOT NULL,
+          status     TEXT    NOT NULL CHECK (status IN ('accepted', 'dismissed', 'snoozed', 'customised')),
+          until      TEXT,
+          detail     TEXT    NOT NULL DEFAULT '{}' CHECK (json_valid(detail)),
+          decided_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          PRIMARY KEY (user_id, rec_key)
+        );
+        INSERT OR IGNORE INTO coach_decisions (user_id, rec_key, status, until, decided_at)
+          SELECT user_id, rec_key, status, until, updated_at FROM recommendation_states;
+
+        -- A habit experiment: one change tried for a while. 'before' is the settings it replaced, so it can be undone.
+        CREATE TABLE IF NOT EXISTS habit_experiments (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          habit_id   INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+          rec_key    TEXT    NOT NULL,
+          kind       TEXT    NOT NULL CHECK (kind IN ('target', 'time', 'schedule')),
+          before     TEXT    NOT NULL CHECK (json_valid(before)),
+          after      TEXT    NOT NULL CHECK (json_valid(after)),
+          started_on TEXT    NOT NULL CHECK (started_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          ends_on    TEXT    NOT NULL CHECK (ends_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          status     TEXT    NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'kept', 'reverted', 'ended')),
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_experiments_user ON habit_experiments(user_id, status);
+      `);
+    }
+  },
+  {
+    version: 11,
+    name: 'achievements, bloom coins, quests, challenges and comeback plans',
+    up(db) {
+      // Achievements already earned are marked as seen, so an upgrade does not replay every celebration.
+      addColumn(db, 'user_achievements', 'acknowledged_at', 'TEXT');
+      db.exec('UPDATE user_achievements SET acknowledged_at = unlocked_at WHERE acknowledged_at IS NULL');
+
+      // Bloom Coins: one signed row per change. A reward's reference key is unique per account, so granting twice is impossible.
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS bloom_coins_ledger (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          delta      INTEGER NOT NULL CHECK (delta <> 0),
+          reason     TEXT    NOT NULL,
+          ref_key    TEXT    NOT NULL,
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE (user_id, ref_key)
+        );
+
+        -- A quest the person declined, or one that was completed. Keys include the day or week they belong to.
+        CREATE TABLE IF NOT EXISTS quest_states (
+          user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          quest_key    TEXT    NOT NULL,
+          status       TEXT    NOT NULL CHECK (status IN ('declined', 'completed')),
+          completed_on TEXT    CHECK (completed_on IS NULL OR completed_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          decided_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          PRIMARY KEY (user_id, quest_key)
+        );
+
+        -- Each time a person joins a challenge. The linked habits and the window are fixed when they join.
+        CREATE TABLE IF NOT EXISTS challenge_participations (
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          challenge_key TEXT    NOT NULL,
+          status        TEXT    NOT NULL CHECK (status IN ('joined', 'left', 'completed')),
+          joined_on     TEXT    NOT NULL CHECK (joined_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          ends_on       TEXT    NOT NULL CHECK (ends_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          habit_ids     TEXT    NOT NULL CHECK (json_valid(habit_ids)),
+          left_on       TEXT,
+          completed_on  TEXT,
+          created_at    TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_challenge_one_active ON challenge_participations(user_id, challenge_key) WHERE status = 'joined';
+        CREATE INDEX IF NOT EXISTS idx_challenge_user ON challenge_participations(user_id, status);
+
+        -- The restart plan offered after a break, keyed by the last day that was done before the break.
+        CREATE TABLE IF NOT EXISTS comeback_plans (
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          break_day  TEXT    NOT NULL CHECK (break_day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          status     TEXT    NOT NULL CHECK (status IN ('started', 'dismissed')),
+          habit_ids  TEXT    NOT NULL DEFAULT '[]' CHECK (json_valid(habit_ids)),
+          started_on TEXT    CHECK (started_on IS NULL OR started_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          decided_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          PRIMARY KEY (user_id, break_day)
+        );
+      `);
+    }
+  },
+  {
+    version: 12,
+    name: 'focus sessions, habit stacks and obstacle notes',
+    up(db) {
+      db.exec(`
+        -- A focus session. Time is kept as timestamps: accumulated_ms holds the time banked before the current running
+        -- segment, and segment_started_at is when the running segment began. Nothing counts ticks.
+        CREATE TABLE IF NOT EXISTS focus_sessions (
+          id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id            INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          habit_id           INTEGER REFERENCES habits(id) ON DELETE SET NULL,
+          day                TEXT    NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          client_key         TEXT    NOT NULL CHECK (length(client_key) BETWEEN 8 AND 64),
+          focus_seconds     INTEGER NOT NULL CHECK (focus_seconds BETWEEN 60 AND 14400),
+          break_seconds     INTEGER NOT NULL DEFAULT 0 CHECK (break_seconds BETWEEN 0 AND 3600),
+          companion_activity TEXT   NOT NULL DEFAULT 'study' CHECK (companion_activity IN ('study', 'sleep', 'read', 'relax')),
+          status             TEXT   NOT NULL CHECK (status IN ('running', 'paused', 'completed', 'stopped')),
+          started_at         TEXT   NOT NULL,
+          segment_started_at TEXT,
+          accumulated_ms     INTEGER NOT NULL DEFAULT 0 CHECK (accumulated_ms >= 0),
+          credited_seconds   INTEGER NOT NULL DEFAULT 0 CHECK (credited_seconds >= 0),
+          ended_at           TEXT,
+          created_at         TEXT   NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE (user_id, client_key)
+        );
+        -- One live session per person. A second start while one is running or paused is refused.
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_focus_one_live ON focus_sessions(user_id) WHERE status IN ('running', 'paused');
+        CREATE INDEX IF NOT EXISTS idx_focus_user_day ON focus_sessions(user_id, day);
+
+        -- A habit stack: "After I [anchor], I will [action]." Stored against the habit it supports.
+        CREATE TABLE IF NOT EXISTS habit_stacks (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          habit_id    INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+          anchor      TEXT    NOT NULL CHECK (length(anchor) BETWEEN 2 AND 120),
+          action      TEXT    NOT NULL CHECK (length(action) BETWEEN 2 AND 120),
+          small_step  TEXT    CHECK (small_step IS NULL OR length(small_step) <= 160),
+          archived_on TEXT,
+          created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_stack_one_live ON habit_stacks(user_id, habit_id) WHERE archived_on IS NULL;
+
+        -- Notes on what got in the way, kept against a habit and a day.
+        CREATE TABLE IF NOT EXISTS habit_obstacles (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          habit_id   INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+          day        TEXT    NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          note       TEXT    NOT NULL CHECK (length(note) BETWEEN 1 AND 200),
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_obstacle_habit ON habit_obstacles(user_id, habit_id, day);
+      `);
+    }
+  },
+  {
+    version: 13,
+    name: 'check-ins, reflections, snoozes and reminder settings',
+    up(db) {
+      // Private records. Only the owner's own routes read these; they are included in the owner's export only.
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS mood_checkins (
+          id         INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          day        TEXT    NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          mood       TEXT    NOT NULL CHECK (mood IN ('great', 'good', 'okay', 'low', 'rough')),
+          energy     INTEGER NOT NULL CHECK (energy BETWEEN 1 AND 5),
+          reasons    TEXT    NOT NULL DEFAULT '[]' CHECK (json_valid(reasons)),
+          note       TEXT    CHECK (note IS NULL OR length(note) <= 280),
+          created_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          updated_at TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE (user_id, day)
+        );
+
+        CREATE TABLE IF NOT EXISTS reflections (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          day         TEXT    NOT NULL CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          skipped     INTEGER NOT NULL DEFAULT 0 CHECK (skipped IN (0, 1)),
+          went_well   TEXT    CHECK (went_well IS NULL OR length(went_well) <= 500),
+          challenging TEXT    CHECK (challenging IS NULL OR length(challenging) <= 500),
+          improve     TEXT    CHECK (improve IS NULL OR length(improve) <= 500),
+          created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          updated_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE (user_id, day)
+        );
+
+        -- A habit reminder put off for a while. Stored as an instant, so time zones do not matter.
+        CREATE TABLE IF NOT EXISTS reminder_snoozes (
+          user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+          until    TEXT    NOT NULL,
+          PRIMARY KEY (user_id, habit_id)
+        );
+
+        -- Reminders already sent, so a reminder is never repeated for the same moment on the same device.
+        CREATE TABLE IF NOT EXISTS reminder_sent (
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          ref_key TEXT    NOT NULL,
+          sent_on TEXT    NOT NULL,
+          PRIMARY KEY (user_id, ref_key)
+        );
+      `);
+      addColumn(db, 'habits', 'remind_days', 'INTEGER NOT NULL DEFAULT 127 CHECK (remind_days BETWEEN 1 AND 127)');
+      addColumn(db, 'user_preferences', 'log_reminder_hours', 'INTEGER NOT NULL DEFAULT 2 CHECK (log_reminder_hours IN (1, 2, 3, 4, 6, 8))');
+      addColumn(db, 'user_preferences', 'weekly_summary_on', 'INTEGER NOT NULL DEFAULT 0 CHECK (weekly_summary_on IN (0, 1))');
+      addColumn(db, 'user_preferences', 'companion_messages_on', 'INTEGER NOT NULL DEFAULT 1 CHECK (companion_messages_on IN (0, 1))');
+      addColumn(db, 'user_preferences', 'achievement_alerts_on', 'INTEGER NOT NULL DEFAULT 1 CHECK (achievement_alerts_on IN (0, 1))');
+      addColumn(db, 'user_preferences', 'comeback_reminders_on', 'INTEGER NOT NULL DEFAULT 1 CHECK (comeback_reminders_on IN (0, 1))');
+    }
+  },
+  {
+    version: 14,
+    name: 'challenge sharing and encouragement',
+    up(db) {
+      // Sharing is off until a person turns it on for one challenge. The name is what others see; nothing else is shared.
+      db.exec(`
+        ALTER TABLE challenge_participations ADD COLUMN share_profile INTEGER NOT NULL DEFAULT 0 CHECK (share_profile IN (0, 1));
+        ALTER TABLE challenge_participations ADD COLUMN display_name TEXT CHECK (display_name IS NULL OR length(display_name) BETWEEN 1 AND 20);
+      `);
+      // Preset encouragement only, one per sender per recipient per day. The sender is the user_id so their own cheers export with them.
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS challenge_cheers (
+          id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id               INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          challenge_key         TEXT    NOT NULL,
+          to_participation_id   INTEGER NOT NULL REFERENCES challenge_participations(id) ON DELETE CASCADE,
+          cheer_key             TEXT    NOT NULL CHECK (cheer_key IN ('keep-going', 'proud', 'rest-ok', 'with-you')),
+          from_name             TEXT    NOT NULL,
+          sent_on               TEXT    NOT NULL CHECK (sent_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+          created_at            TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_cheer_once ON challenge_cheers(user_id, to_participation_id, sent_on);
+        CREATE INDEX IF NOT EXISTS idx_cheer_recipient ON challenge_cheers(to_participation_id, sent_on);
+      `);
+    }
   }
 ];
 

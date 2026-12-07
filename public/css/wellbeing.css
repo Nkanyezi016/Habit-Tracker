@@ -1,0 +1,75 @@
+/* Stage 11B: the Today check-in panel, the weekday choices on habit reminders, and the check-in summary on My Growth.
+   Colours come from the design tokens, so light, dark and high-contrast themes apply. */
+
+.wb-panel {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius);
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+  display: grid;
+  gap: 0.85rem;
+}
+.wb-title { margin: 0; font-size: var(--hh-size-lg); }
+.wb-lead { margin: 0; color: var(--hh-ink-soft); font-size: var(--hh-size-sm); }
+.wb-message { margin: 0; padding: 0.6rem 0.8rem; border-radius: var(--hh-radius-sm); background: var(--hh-mint-wash); color: var(--hh-ink); }
+.wb-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.wb-summary p { margin: 0; flex: 1 1 14rem; }
+.wb-form, .wb-reflect form { display: grid; gap: 0.85rem; }
+.wb-field { border: 0; margin: 0; padding: 0; display: grid; gap: 0.4rem; min-width: 0; }
+.wb-field > span, .wb-field legend { font-weight: 600; }
+.wb-field textarea {
+  font: inherit;
+  color: var(--hh-ink);
+  background: var(--hh-paper);
+  border: 1px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-sm);
+  padding: 0.6rem 0.75rem;
+  resize: vertical;
+}
+.wb-choices { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.wb-choice {
+  font: inherit;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--hh-radius-pill);
+  border: 1px solid var(--hh-line-strong);
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+  cursor: pointer;
+}
+.wb-choice[aria-pressed="true"] { background: var(--hh-violet-wash); border-color: var(--hh-violet); font-weight: 600; }
+.wb-choice:focus-visible, .wb-field textarea:focus-visible { outline: 3px solid var(--hh-focus); outline-offset: 2px; }
+.wb-emoji { font-size: 1.1em; }
+.wb-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.wb-suggest {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border-radius: var(--hh-radius-sm);
+  background: var(--hh-sky-wash);
+}
+.wb-suggest p { margin: 0; }
+.wb-suggest .hh-btn { justify-self: start; }
+.wb-reflect summary { cursor: pointer; font-weight: 600; min-height: 2.5rem; display: flex; align-items: center; }
+.wb-status { margin: 0; min-height: 1.2em; color: var(--hh-ink-soft); font-size: var(--hh-size-sm); }
+
+/* Weekday choices on a habit's reminder. */
+.remind-days { border: 0; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.35rem; min-width: 0; }
+.remind-days legend { font-weight: 600; padding: 0; }
+.remind-days-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.remind-day { position: relative; }
+.remind-day input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.remind-day span {
+  display: inline-block;
+  min-width: 2.6rem;
+  text-align: center;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--hh-radius-pill);
+  border: 1px solid var(--hh-line-strong);
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+}
+.remind-day input:checked + span { background: var(--hh-violet-wash); border-color: var(--hh-violet); font-weight: 600; }
+.remind-day input:focus-visible + span { outline: 3px solid var(--hh-focus); outline-offset: 2px; }

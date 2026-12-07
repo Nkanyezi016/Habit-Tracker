@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Focus sessions: a timed block of attention with your companion beside you, linked to your habits.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Focus | Flourish</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/collection.css">
+  <link rel="stylesheet" href="css/focus.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/focus.js" defer></script>
+  <script src="js/stacks.js" defer></script>
+</head>
+<body class="today-page focus-page">
+  <a class="skip-link" href="#main">Skip to focus</a>
+
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="index.html" aria-label="Flourish, today">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <ul class="hh-nav-links" aria-label="Main">
+        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="focus.html" data-nav="focus">Focus</a></li>
+        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="challenges.html" data-nav="quests">Quests</a></li>
+        <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
+        <li><a href="settings.html" data-nav="settings">Settings</a></li>
+      </ul>
+      <div class="hh-nav-end">
+        <span class="nav-user" data-user-name></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-sign-out>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="co focus" tabindex="-1">
+    <header class="co-head">
+      <h1>Focus <span class="hh-marker">time</span></h1>
+      <p class="co-lead">A timed block of attention, with your companion keeping you company. Time is measured from the clock, so it stays accurate even if this tab is in the background.</p>
+    </header>
+
+    <p class="co-alert" role="alert" data-alert hidden></p>
+
+    <!-- Setup: shown when no session is running -->
+    <section class="co-section focus-setup" data-setup aria-labelledby="focus-setup-title">
+      <h2 id="focus-setup-title">Start a session</h2>
+      <form class="focus-form" data-form novalidate>
+        <fieldset class="focus-field">
+          <legend>How long to focus</legend>
+          <div class="focus-presets" role="radiogroup" aria-label="Focus length">
+            <label class="focus-chip"><input type="radio" name="focus" value="15"><span>15 min</span></label>
+            <label class="focus-chip"><input type="radio" name="focus" value="25" checked><span>25 min</span></label>
+            <label class="focus-chip"><input type="radio" name="focus" value="45"><span>45 min</span></label>
+            <label class="focus-chip"><input type="radio" name="focus" value="60"><span>60 min</span></label>
+            <label class="focus-chip focus-chip--custom"><input type="radio" name="focus" value="custom"><span>Custom</span></label>
+          </div>
+          <label class="focus-custom" data-custom hidden>
+            <span>Minutes (1 to 240)</span>
+            <input type="number" min="1" max="240" step="1" value="30" data-custom-minutes inputmode="numeric">
+          </label>
+        </fieldset>
+
+        <label class="focus-field">
+          <span>A short break afterwards</span>
+          <select name="break" data-break>
+            <option value="0" selected>No break</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes</option>
+          </select>
+        </label>
+
+        <label class="focus-field">
+          <span>Link it to a habit (optional)</span>
+          <select name="habitId" data-habit>
+            <option value="">Just focus, no habit</option>
+          </select>
+          <small class="focus-hint">Timed habits count these minutes toward their goal. Other habits keep a record of the session.</small>
+        </label>
+
+        <fieldset class="focus-field">
+          <legend>What your companion does beside you</legend>
+          <div class="focus-presets">
+            <label class="focus-chip"><input type="radio" name="companionActivity" value="study" checked><span>Study</span></label>
+            <label class="focus-chip"><input type="radio" name="companionActivity" value="read"><span>Read</span></label>
+            <label class="focus-chip"><input type="radio" name="companionActivity" value="relax"><span>Relax</span></label>
+            <label class="focus-chip"><input type="radio" name="companionActivity" value="sleep"><span>Sleep</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="focus-field">
+          <legend>Background sound (optional)</legend>
+          <div class="focus-presets">
+            <label class="focus-chip"><input type="radio" name="sound" value="none" checked><span>Silence</span></label>
+            <label class="focus-chip"><input type="radio" name="sound" value="rain"><span>Soft rain</span></label>
+            <label class="focus-chip"><input type="radio" name="sound" value="brown"><span>Brown noise</span></label>
+          </div>
+        </fieldset>
+
+        <button class="hh-btn hh-btn--primary" type="submit" data-start>Start focus</button>
+      </form>
+    </section>
+
+    <!-- Live session: shown while a session runs or is paused -->
+    <section class="co-section focus-live" data-live aria-labelledby="focus-live-title" hidden>
+      <h2 id="focus-live-title" class="sr-only">Current session</h2>
+      <div class="focus-stage">
+        <div class="focus-ring" data-ring>
+          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+            <circle class="focus-ring-track" cx="100" cy="100" r="88"></circle>
+            <circle class="focus-ring-progress" cx="100" cy="100" r="88" data-progress></circle>
+          </svg>
+          <div class="focus-readout">
+            <p class="focus-phase" data-phase aria-live="polite">Focus</p>
+            <p class="focus-time" data-time aria-label="Time remaining">--:--</p>
+            <p class="focus-status" data-status></p>
+          </div>
+        </div>
+        <div class="focus-companion" data-companion>
+          <span class="focus-companion-figure" data-companion-figure aria-hidden="true">🌱</span>
+          <p data-companion-text></p>
+        </div>
+      </div>
+
+      <div class="focus-controls">
+        <button class="hh-btn hh-btn--primary" type="button" data-pause>Pause</button>
+        <button class="hh-btn" type="button" data-resume hidden>Resume</button>
+        <button class="hh-btn hh-btn--ghost" type="button" data-stop>Stop and keep my time</button>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-mute aria-pressed="false">Mute sound</button>
+      </div>
+      <p class="co-help" data-linked></p>
+    </section>
+
+    <!-- Finished or stopped: a short summary before the next session -->
+    <section class="co-section focus-summary" data-summary-card aria-labelledby="focus-summary-title" hidden>
+      <h2 id="focus-summary-title">Session finished</h2>
+      <p data-summary-text></p>
+      <button class="hh-btn" type="button" data-again>Start another</button>
+    </section>
+
+    <section class="co-section" aria-labelledby="stacks-title" data-stacks>
+      <h2 id="stacks-title">Habit stacks</h2>
+      <p class="co-help">Attach a new habit to something you already do: “After I brush my teeth, I will drink a glass of water.” Note what gets in the way, and keep a smaller version ready for hard days.</p>
+      <p class="co-alert" role="alert" data-stacks-alert hidden></p>
+      <form class="focus-form" data-stack-form novalidate>
+        <label class="focus-field">
+          <span>Habit</span>
+          <select name="habitId" data-stack-habit></select>
+        </label>
+        <label class="focus-field">
+          <span>After I…</span>
+          <input type="text" name="anchor" maxlength="120" placeholder="brush my teeth" data-stack-anchor>
+        </label>
+        <label class="focus-field">
+          <span>I will…</span>
+          <input type="text" name="action" maxlength="120" placeholder="drink a glass of water" data-stack-action>
+        </label>
+        <label class="focus-field">
+          <span>Small step for hard days (optional)</span>
+          <input type="text" name="smallStep" maxlength="160" placeholder="fill the glass and leave it by the sink" data-stack-step>
+        </label>
+        <button class="hh-btn" type="submit" data-stack-save>Save habit stack</button>
+      </form>
+      <ul class="stack-list" data-stack-list></ul>
+    </section>
+
+    <section class="co-section" aria-labelledby="focus-history-title">
+      <h2 id="focus-history-title">Your recent sessions</h2>
+      <p class="co-help">Sessions you finished or stopped early. Stopping early keeps the time you spent, and counts only toward the habit's own goal.</p>
+      <ul class="focus-history" data-history></ul>
+    </section>
+  </main>
+</body>
+</html>

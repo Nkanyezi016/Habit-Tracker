@@ -189,9 +189,13 @@
       if (!this.supported()) {
         throw new Error('Reminders need a browser with notifications. On iPhone, add this page to your Home Screen first.');
       }
-      const permission = await Notification.requestPermission();
+      // A refusal the browser has already recorded is final for the app: it is not asked again.
+      if (Notification.permission === 'denied') {
+        throw new Error('Notifications are blocked for this site. Allow them in your browser settings, then turn reminders on again.');
+      }
+      const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
       if (permission !== 'granted') {
-        throw new Error('Notifications are blocked. Allow them in your browser settings, then try again.');
+        throw new Error('Notifications were not allowed. Reminders stay off until you allow them.');
       }
       const registration = await HH.registerWorker();
       if (!registration) throw new Error('Reminders could not start in this browser.');

@@ -720,3 +720,50 @@
   text-decoration: line-through;
 }
 .todo-panel .empty-note { margin-top: 0; }
+
+/* Stage 10 added two links. Between tablet and small-laptop widths the links wrap rather than push the page sideways. */
+@media (min-width: 700px) and (max-width: 1180px) {
+  .hh-nav-inner { flex-wrap: wrap; height: auto; padding-block: 10px; row-gap: 8px; }
+  .hh-nav-links { flex-wrap: wrap; gap: 12px; }
+  .hh-nav-end { margin-left: 0; }
+}
+
+/* Stage 11A: the habit stack line under a habit's name on Today. */
+.stack-line { display: block; color: var(--hh-ink-soft); font-style: italic; }
+
+/* ---------- Progress line and Flourish helper (Today) ---------- */
+.recent-card,
+.assistant-card {
+  background: var(--hh-paper);
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius);
+  box-shadow: var(--hh-shadow-sm);
+  padding: var(--hh-space-4);
+  margin-bottom: var(--hh-space-4);
+}
+.recent-card .companion-head { align-items: baseline; gap: var(--hh-space-3); flex-wrap: wrap; }
+.recent-chart { width: 100%; }
+.rc-svg { width: 100%; height: auto; display: block; }
+.rc-bar { fill: var(--hh-violet); }
+.rc-bar.is-full { fill: var(--hh-mint); }
+.rc-bar--none { fill: var(--hh-line); }
+.rc-base { stroke: var(--hh-line-strong); stroke-width: 1; }
+.rc-label { fill: var(--hh-ink-soft); font-size: 11px; font-family: var(--hh-font-sans); }
+.assistant-card h2 { margin: 0 0 var(--hh-space-2); }
+.assistant-log { display: grid; gap: var(--hh-space-2); margin-bottom: var(--hh-space-3); }
+.assistant-log:empty { display: none; }
+.assistant-msg { margin: 0; padding: var(--hh-space-2) var(--hh-space-3); border-radius: var(--hh-radius-sm); }
+.assistant-you { background: var(--hh-violet-wash); justify-self: end; max-width: 85%; }
+.assistant-flourish { background: var(--hh-paper-2, var(--hh-paper)); border: 1px solid var(--hh-line); justify-self: start; max-width: 90%; }
+.assistant-msg strong { font-size: var(--hh-size-sm); margin-right: var(--hh-space-1); }
+.assistant-form { display: grid; gap: var(--hh-space-2); }
+.assistant-checklist fieldset { border: 0; padding: 0; margin: var(--hh-space-3) 0 0; }
+.assistant-checklist legend { font-weight: var(--hh-weight-mid); margin-bottom: var(--hh-space-2); }
+.assistant-items { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--hh-space-2); }
+.assistant-item { display: flex; gap: var(--hh-space-2); align-items: flex-start; cursor: pointer; }
+.assistant-item input { margin-top: 4px; }
+.assistant-item small { display: block; color: var(--hh-ink-soft); }
+.assistant-actions { display: flex; align-items: center; gap: var(--hh-space-3); flex-wrap: wrap; margin-top: var(--hh-space-3); }
+
+.gentle-status { margin: 0 0 var(--hh-space-3); color: var(--hh-mint-ink); font-size: var(--hh-size-sm); }
+.gentle-status a { color: inherit; text-decoration: underline; }

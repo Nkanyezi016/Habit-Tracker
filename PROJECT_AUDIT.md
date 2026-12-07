@@ -263,3 +263,122 @@ Next (Stage 3B): navigation and quick add are in place on both pages (My Growth,
 - Quiet hours are not applied to test notifications, which the person asks for directly.
 - Deletion is immediate and cannot be undone; there is no grace period.
 - Fonts (Lexend, Kalam) come from Google Fonts. Without network access the pages fall back to system fonts, which changes the look of headings but not the layout.
+
+## Stage 9: growth coach and My Growth
+
+**Status:** complete. Unit, API and browser tests pass: `npm test` 302 of 302; the browser suites (flows, onboarding, settings, growth) 65 of 65 when run one file at a time.
+
+**Growth coach (9A)**
+- Rule-based only. Each suggestion names the pattern it noticed, the numbers behind it, why it matters and one suggested action. No language model is used, and the page does not present the coach as one.
+- Personal suggestions need at least 14 scheduled days in the last 28 (each habit needs 7). Below that, the coach gives general tips and says personal suggestions grow with history.
+- Accept, customise, snooze and dismiss are recorded in `coach_decisions`, so a decided suggestion is not repeated. Goals and schedules change only on accept, customise or an experiment.
+- Experiments run for 14 days, store the previous settings, and can be kept or undone. The result compares two periods of the person's own history and says plainly that it does not show cause.
+
+**My Growth (9B)**
+- Overview, daily and weekly trends, rolling seven-day consistency, calendar, per-habit, category, time-of-day, weekday, Gentle and standard, goals, timeline, personal bests, comebacks and companion progress, with filters for date range, habit, category and completion type.
+- Percentage change and percentage-point change are labelled separately. Momentum is shown with its formula.
+- Printable weekly and monthly reports (accomplishments, challenges, milestones, next steps, habit and weekday tables).
+
+**Known limitations**
+- Rules are fixed in code. There is no learning, and no suggestion is ranked by how well it has worked for others.
+- Experiments are comparisons of two periods, not controlled trials. Seasonal or life changes can explain a difference.
+- Momentum is a difference in rates, not a score, and needs scheduled days in both weeks.
+- The dark and high-contrast themes were checked through the token system and the earlier theme review; the My Growth screenshot check ran in light mode only, because the account's saved theme overrides a theme set in local storage.
+- The browser suites block Google Fonts so tests do not depend on the network; the app falls back to system fonts there.
+- The report is printed from the browser (Print or save as PDF). It is not a file generated on the server.
+
+## Stage 10: achievements, comebacks, quests and challenges
+
+**Status:** complete. `npm test` 367 of 367. The browser suites (flows, onboarding, settings, growth, Stage 10) pass one file at a time: 74 of 74 when run serially.
+
+**Achievements and comebacks (10A)**
+- Thirteen collectible achievements, with an identifier, title, description, unlock condition, progress where it applies, unlock date and configured reward. The first six keep their earlier codes, so anyone who earned them keeps them.
+- Unlocks are computed on the server from stored history and recorded once in one transaction with the reward. Repeating a request or ticking again cannot pay twice (a unique key per reward, and an insert that only grants on a new row).
+- Celebrations show once per achievement and are marked as seen. Upgrading does not replay the earlier achievements.
+- Share cards are SVG images with the achievement, its date and Flourish. They include no habit data.
+- Companions acknowledge milestones with a short line in the celebration and the collection, and greet the person back after a break.
+- The comeback begins after seven days without a completion. It preserves everything and offers an optional restart plan of up to three habits for a week, decided once per break. The plan does not change a schedule or goal.
+
+**Quests and challenges (10B)**
+- Daily and weekly quests are built from the account’s own habits, due days, pauses, rest days and gentle settings. A quest that does not fit is never offered. Declining a quest has no penalty and no count.
+- Six challenges with fixed windows and targets. Joining and leaving are explicit. Progress counts days on which a linked habit was due and done; rest days and pauses are never counted against anyone, and the target is capped at the scheduled days in the window. A window that passes without the target closes quietly.
+- Rewards are Bloom Coins, and for some achievements and challenges companion XP. Each is paid once.
+- No leaderboards or competitive pressure.
+
+**Known limitations**
+- Bloom Coins are earned but cannot yet be spent. The garden has no separate unlock store: a plant blooms from its own completions, and the garden achievement is derived from that.
+- The share card is an SVG download. PNG export and a native share sheet are not included (the share button appears only where the browser supports it).
+- A challenge's linked habits are the daily habits in its categories. Weekly or monthly habits are not counted towards a challenge.
+- The restart plan is shown on Today only. It does not send reminders.
+- Achievement and quest rules are fixed in code. Changing a target or reward applies to new unlocks, and earlier unlocks keep what they earned.
+- Today refreshes achievements, quests and challenges on each load and after each completion change. This is fine for one person's data; a much larger history would need the metrics cached.
+
+## Stage 11: focus sessions, habit support, wellness check-ins and smart reminders
+
+**Status:** complete. `npm test` 455 of 455. `npm run test:e2e` 81 of 81 on the final run. One earlier run of the browser suite had a single failure that did not reproduce on rerun; it has not been traced to a cause, so it is recorded here rather than treated as fixed.
+
+**Focus sessions and behaviour support (11A)**
+- Timed sessions with a chosen focus length (1 to 240 minutes), an optional break (0 to 60 minutes) and an activity (study, sleep, read or relax). Start, pause, resume and stop.
+- Timing comes from timestamps, not from a counter that ticks in the page. A refresh or a closed tab recovers the remaining time from the server. Completion is dated to when the timer ran out.
+- Only focus time is credited. Breaks are never counted, and a session stopped early keeps the focus time it has run.
+- Progress is written once to a linked duration habit, with a client key so repeated requests cannot add it twice. One live session per person is enforced by the database.
+- A session stopped before its goal earns no reward unless the habit's progress meets its goal.
+- Focus time appears in My Growth. Focus achievements (first session, 600 minutes) and a daily focus quest are offered only when a timed habit is due or a session was completed that day.
+- Habit stacks ("After I [routine], I will [habit]") with a small-step plan. One live stack per habit. Obstacles can be logged against a habit to note what got in the way.
+- Ambient sounds (rain and brown noise) are generated in the browser with Web Audio, with a mute control.
+
+**Wellness check-ins and smart reminders (11B)**
+- Mood and energy check-ins, one per day, with optional reasons and a note. They can be edited and deleted. Reflections are optional and can be skipped.
+- Companion encouragement is written in plain, non-judgemental wording.
+- Gentle Mode is suggested after three consecutive low-energy or low-mood check-ins, and turns on only after the person presses the button. It is never switched on by the app.
+- Mood and habit trends appear in My Growth only with at least seven check-ins. A pattern needs at least five days in each group, and is described as a pattern, never as a cause. The app does not infer any mental-health condition.
+- Check-ins, reflections and their trends are private. They are included in the owner's export only.
+- Habit reminders fire at the chosen time on the chosen weekdays, in the person's own time zone. They never fire for archived, paused or completed habits, on a rest day, during quiet hours, or while snoozed.
+- A snoozed habit reminder returns once, within 15 minutes of the snooze ending. Snooze is available from the notification's "Snooze 1 hour" action and through the API.
+- The reminder scheduler runs every 60 seconds, per device. Each send is claimed in `reminder_sent` before it goes out, so a reminder is never sent twice.
+- Log reminders run every 1, 2, 3, 4, 6 or 8 hours, counted from midnight, in Settings.
+- Optional, each switched off in Settings: a Monday 09:00 weekly summary (its wording never says a day was missed; a new week reads as "A fresh week"), companion messages, achievement alerts, and a gentle comeback reminder at 10:00 after seven or more days away.
+- If notification permission was declined, the app does not ask again.
+
+**Known limitations**
+- Snooze buttons are not on the Today screen. Snooze is available from the notification action and the API only.
+- Focus sessions do not send a notification when they finish.
+- `REMINDER_INTERVAL_MINUTES` is no longer read. Log frequency is set per person in Settings instead.
+- Bloom Coins are still earned but cannot be spent (as in Stage 10).
+- The one-off browser failure described above is unexplained.
+- Trend patterns need at least seven check-ins before they appear. This is deliberate, but it means new accounts see no trends for a week.
+- The focus ambient sounds are generated, not recorded. They are not tested on every browser's audio stack.
+
+## Stage 12: progress line, Flourish helper and fixes from review
+
+**Status:** complete. `npm test` 475 of 475. `npm run test:e2e` 85 of 85 when run with `CHROMIUM_PATH` set. One settings browser test timed out once during a full run and passed on rerun (11 of 11 alone); it is the same kind of load-dependent flake recorded for Stage 11.
+
+**Changes**
+- **Garden removed** from the bottom of the achievements page. The garden data stays in `/api/achievements` and its tests, so the rules are unchanged; only the display went.
+- **"Show other ideas"** in onboarding did nothing because the handler loaded new ideas but never redrew the list. It now redraws, and re-enables the button if loading fails.
+- **Progress line on Today** (`/api/progress/recent`): fourteen days from the first day, using the same per-day rules as Today, so it works for a new account with one finished habit.
+- **Flourish helper on Today** (`POST /api/assistant`, `server/assistant.js`): reads a request in plain words and proposes a checklist from the starter catalogue and a new list of ten activities. Ticked items are added through the existing habit route. Nothing is added without confirmation. Requests that signal risk to safety get no tasks and a way to reach people.
+
+**Decisions to review**
+- The helper is rule-based, not a language model. It needs no external service and keeps what people write on the server. A model-backed version would send their words to a third party, which is a choice to make deliberately, so it is not switched on here.
+- Existing My Growth trend charts still need scheduled days in the chosen range, so a new account sees the empty message there. The Today progress line is the one that works from day one.
+
+**Known limitations**
+- The helper reads keywords and a small set of rules. It will miss requests phrased in unusual ways and will say so rather than guess.
+- Activities added by the helper are not covered by the habit schedule options beyond the defaults (every day, morning/afternoon/evening/any time).
+
+## Stage 13: graph on My Growth, Gentle Mode in Settings, quieter Today, and connecting on challenges
+
+**Status:** complete. `npm test` 485 of 485. `npm run test:e2e` 89 tests: 88 pass on the final run. One test in `settings.test.js` ("large text and reduced motion are remembered") failed in two full runs, waiting for the profile name field to become visible after a reload. It passes when that file runs alone, and I have not found the cause. It is recorded here as open, not as a fixed flake.
+
+**Changes**
+- **Progress graph** moved from Today to My Growth, as the first card in the grid. It draws on load and refreshes when Today reports a change.
+- **Gentle Mode** is switched on and off only in Settings. The large bar on Today is gone. Today shows a one-line status when Gentle Mode is on. The small-step and focus buttons on each habit still appear when it is on.
+- **Achievement pop-ups** no longer appear on Today. They still appear on the achievements page. Unseen achievements stay queued until that page is opened, so none is lost.
+- **Connecting on a challenge (optional):** a per-challenge choice made when joining, or later from the community panel. A name of 1 to 20 characters is required to share, and names with `@`, links or angle brackets are refused. Others see the chosen name and day counts only. Four preset encouragements, one per person per day, appear on the recipient's challenge page. Stopping sharing hides you at once. Migration 14 adds the sharing columns and the cheer table; cheers are stored under the sender, so a person's own sent cheers are included in their export.
+
+**Known limitations**
+- There is no free-text chat and no report button. Presets were chosen so that no message can be abusive. A reporting route is the next step if free text is added.
+- The name is not checked for offensive words. The check is on contact details and links only.
+- The community lists everyone sharing in that challenge, with no limit on how many. It is designed for small groups.
+- My Growth charts still show nothing for a new account until it has scheduled days in range; the 14-day line is the one that works from the first day.

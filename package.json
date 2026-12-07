@@ -6,8 +6,8 @@
   "scripts": {
     "start": "node --no-warnings server/index.js",
     "dev": "node --no-warnings --watch server/index.js",
-    "test": "node --no-warnings --test tests/unit.test.js tests/habits.test.js tests/gentle.test.js tests/migrations.test.js tests/api.test.js tests/habits-api.test.js tests/gentle-api.test.js tests/companions.test.js tests/companions-api.test.js tests/rewards.test.js tests/rewards-api.test.js tests/starters.test.js tests/onboarding-api.test.js tests/quiet.test.js tests/account-api.test.js",
-    "test:e2e": "node --no-warnings --test tests/e2e/flows.test.js tests/e2e/onboarding.test.js tests/e2e/settings.test.js"
+    "test": "node --no-warnings --test tests/unit.test.js tests/habits.test.js tests/gentle.test.js tests/migrations.test.js tests/api.test.js tests/habits-api.test.js tests/gentle-api.test.js tests/companions.test.js tests/companions-api.test.js tests/rewards.test.js tests/rewards-api.test.js tests/starters.test.js tests/onboarding-api.test.js tests/quiet.test.js tests/account-api.test.js tests/growth.test.js tests/coach.test.js tests/coach-api.test.js tests/achievements.test.js tests/quests.test.js tests/challenges.test.js tests/stage10-api.test.js tests/focus.test.js tests/focus-api.test.js tests/schedule.test.js tests/wellbeing-api.test.js tests/reminders.test.js tests/assistant.test.js tests/assistant-api.test.js tests/challenge-community-api.test.js",
+    "test:e2e": "node --no-warnings --test --test-concurrency=1 tests/e2e/flows.test.js tests/e2e/onboarding.test.js tests/e2e/settings.test.js tests/e2e/growth.test.js tests/e2e/stage10.test.js tests/e2e/stage11.test.js tests/e2e/stage12.test.js tests/e2e/stage13.test.js"
   },
   "repository": {
     "type": "git",

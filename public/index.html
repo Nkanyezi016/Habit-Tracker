@@ -17,10 +17,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/wellbeing.css">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <script src="js/common.js" defer></script>
+  <script src="js/collection.js" defer></script>
   <script src="js/tracker.js" defer></script>
+  <script src="js/wellbeing.js" defer></script>
+  <script src="js/assistant.js" defer></script>
 </head>
 <body class="today-page">
   <a class="skip-link" href="#main">Skip to today's habits</a>
@@ -35,6 +39,9 @@
         <li><a href="index.html" data-nav="today">Today</a></li>
         <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
         <li><a href="#add-habit" data-add-habit>Add habit</a></li>
+        <li><a href="challenges.html" data-nav="quests">Quests</a></li>
+        <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
+        <li><a href="focus.html" data-nav="focus">Focus</a></li>
         <li><a href="settings.html" data-nav="settings">Settings</a></li>
       </ul>
       <div class="hh-nav-end">
@@ -46,6 +53,57 @@
   </header>
 
   <main id="main" class="hh-container app-main" tabindex="-1">
+    <div class="cb-slot" data-comeback hidden></div>
+    <section class="wb-panel" data-wellbeing-panel aria-labelledby="wb-title" hidden>
+      <h2 id="wb-title" class="wb-title">How are you today?</h2>
+      <p class="wb-lead">Optional. A quick check-in helps your companion choose gentler encouragement on harder days. Nothing here is shared, and you can change or delete it at any time.</p>
+      <p class="wb-message" data-wb-message hidden></p>
+      <div class="wb-summary" data-wb-summary hidden>
+        <p data-wb-summary-text></p>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-wb-edit>Change</button>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-wb-delete>Delete check-in</button>
+      </div>
+      <form class="wb-form" data-wb-form novalidate>
+        <fieldset class="wb-field">
+          <legend>Mood</legend>
+          <div class="wb-choices" data-wb-moods></div>
+        </fieldset>
+        <fieldset class="wb-field">
+          <legend>Energy</legend>
+          <div class="wb-choices" data-wb-energy></div>
+        </fieldset>
+        <fieldset class="wb-field">
+          <legend>Anything shaping today? <small>(optional)</small></legend>
+          <div class="wb-choices" data-wb-reasons></div>
+        </fieldset>
+        <label class="wb-field">
+          <span>A note for yourself <small>(optional, up to 280 characters)</small></span>
+          <textarea rows="2" maxlength="280" data-wb-note></textarea>
+        </label>
+        <div class="wb-actions">
+          <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit" data-wb-save>Save check-in</button>
+        </div>
+      </form>
+      <div class="wb-suggest" data-wb-suggest hidden>
+        <p>You have felt low on energy for a few days. Gentle Mode lets a small version of a habit count. Would you like to turn it on? It only changes if you choose.</p>
+        <button class="hh-btn hh-btn--primary hh-btn--sm" type="button" data-wb-gentle-on>Turn on Gentle Mode</button>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-wb-gentle-later>Not now</button>
+      </div>
+      <details class="wb-reflect" data-wb-reflect-card hidden>
+        <summary>Today's reflection <small>(optional)</small></summary>
+        <form class="wb-form" data-wb-reflect-form novalidate>
+          <label class="wb-field"><span>What went well today?</span><textarea rows="2" maxlength="500" data-wb-went-well></textarea></label>
+          <label class="wb-field"><span>What was challenging?</span><textarea rows="2" maxlength="500" data-wb-challenging></textarea></label>
+          <label class="wb-field"><span>What would you like to try tomorrow?</span><textarea rows="2" maxlength="500" data-wb-improve></textarea></label>
+          <div class="wb-actions">
+            <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit">Save reflection</button>
+            <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-wb-skip>Skip today</button>
+          </div>
+        </form>
+      </details>
+      <p class="wb-status" role="status" data-wb-status></p>
+    </section>
+    <p class="cb-quests" data-quest-summary></p>
     <section class="tracker" aria-labelledby="main-heading">
       <div class="tracker-panel hh-board">
         <div class="hh-board-bar">
@@ -108,6 +166,27 @@
               <div class="companion-explore" id="companion-explore" data-companion-explore hidden></div>
             </section>
 
+            <section class="assistant-card" aria-labelledby="assistant-heading">
+              <h2 id="assistant-heading">Ask Flourish for ideas</h2>
+              <p class="ob-help">Tell me what is getting in the way, and I will suggest small steps. Nothing is added until you tick it and confirm.</p>
+              <div class="assistant-log" data-assistant-log aria-live="polite"></div>
+              <form class="assistant-form" data-assistant-form>
+                <label class="hh-label" for="assistant-input">What would you like help with?</label>
+                <textarea id="assistant-input" class="hh-input" rows="2" maxlength="500" data-assistant-input placeholder="For example: I can't sleep and I keep scrolling at night"></textarea>
+                <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit">Suggest steps</button>
+              </form>
+              <form class="assistant-checklist" data-assistant-checklist hidden>
+                <fieldset>
+                  <legend>Choose what to add</legend>
+                  <ul class="assistant-items" data-assistant-items></ul>
+                </fieldset>
+                <div class="assistant-actions">
+                  <button class="hh-btn hh-btn--primary hh-btn--sm" type="submit" data-assistant-add>Add selected</button>
+                  <p class="ob-help" data-assistant-status aria-live="polite"></p>
+                </div>
+              </form>
+            </section>
+
             <section id="habits" class="habits-section" aria-labelledby="day-heading">
               <div class="day-controls">
                 <h2 id="day-heading">Your day</h2>
@@ -119,14 +198,7 @@
 
               <div class="day-strip" id="day-strip" aria-label="Choose a day"></div>
 
-              <section class="gentle-bar" id="gentle-bar" aria-labelledby="gentle-heading" data-gentle-bar>
-                <div class="gentle-copy">
-                  <h2 id="gentle-heading">Gentle Mode</h2>
-                  <p data-gentle-text aria-live="polite">Having a tough or busy day? Gentle Mode shows the smallest version of each habit. Your standard goals stay exactly as they are.</p>
-                  <p class="gentle-focus" data-gentle-focus hidden></p>
-                </div>
-                <button class="gentle-switch" type="button" data-gentle-toggle aria-pressed="false">Turn on Gentle Mode</button>
-              </section>
+              <p class="gentle-status" data-gentle-status hidden>Gentle Mode is on. Your standard goals have not changed. <a href="settings.html#sec-gentle">Change it in Settings</a>.</p>
 
               <div class="habit-tools">
                 <label class="search-field">
@@ -267,6 +339,10 @@
                       <span class="hh-label">Remind me at <small>(optional)</small></span>
                       <input class="hh-input" type="time" id="habit-remind">
                     </label>
+                    <fieldset class="remind-days" data-remind-days="habit-remind-day">
+<legend class="hh-label">Remind me on <small>(untick a day to skip it)</small></legend>
+<div class="remind-days-chips"><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="0" checked><span>Mon</span></label><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="1" checked><span>Tue</span></label><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="2" checked><span>Wed</span></label><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="3" checked><span>Thu</span></label><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="4" checked><span>Fri</span></label><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="5" checked><span>Sat</span></label><label class="remind-day"><input type="checkbox" name="habit-remind-day" value="6" checked><span>Sun</span></label></div>
+</fieldset>
                     <label class="hh-field">
                       <span class="hh-label">Category</span>
                       <select class="hh-select" id="habit-category">
@@ -322,6 +398,7 @@
   <nav class="mobile-nav" aria-label="Main">
     <a href="index.html" data-nav="today" aria-current="page"><span aria-hidden="true">🌿</span> Today</a>
     <a href="analysis.html" data-nav="growth"><span aria-hidden="true">📈</span> My Growth</a>
+    <a href="challenges.html" data-nav="quests"><span aria-hidden="true">🎯</span> Quests</a>
     <a href="#add-habit" data-add-habit><span aria-hidden="true">＋</span> Add habit</a>
   </nav>
 
@@ -424,6 +501,10 @@
               <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" id="edit-remind-clear">No reminder</button>
             </div>
           </div>
+          <fieldset class="remind-days" data-remind-days="edit-remind-day">
+<legend class="hh-label">Remind me on <small>(untick a day to skip it)</small></legend>
+<div class="remind-days-chips"><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="0" checked><span>Mon</span></label><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="1" checked><span>Tue</span></label><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="2" checked><span>Wed</span></label><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="3" checked><span>Thu</span></label><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="4" checked><span>Fri</span></label><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="5" checked><span>Sat</span></label><label class="remind-day"><input type="checkbox" name="edit-remind-day" value="6" checked><span>Sun</span></label></div>
+</fieldset>
           <label class="hh-field">
             <span class="hh-label">Category</span>
             <select class="hh-select" id="edit-category">

@@ -22,6 +22,8 @@ after(async () => {
 beforeEach(async () => {
   context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   page = await context.newPage();
+  // Fonts come from Google; block them so a slow network cannot stall a test. The app falls back to system fonts.
+  await context.route(/fonts\.googleapis\.com/, (route) => route.abort());
 });
 
 afterEach(async () => {

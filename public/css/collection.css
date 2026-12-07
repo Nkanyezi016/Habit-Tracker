@@ -1,0 +1,90 @@
+/* Flourish: achievements, quests and challenges. Tokens only, so light, dark and high-contrast all work. */
+.co { display: grid; gap: 22px; max-width: 1100px; margin: 0 auto; padding: 20px 16px 96px; color: var(--hh-ink); font-family: var(--hh-font-sans); }
+.co * { min-width: 0; box-sizing: border-box; }
+.co-head { display: grid; gap: 6px; }
+.co-head h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+.co-lead, .co-help { margin: 0; color: var(--hh-ink-soft); }
+.co-help { font-size: 0.9rem; color: var(--hh-ink-faint); }
+.co-alert { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--hh-coral); color: var(--hh-on-violet); }
+.co-alert:empty, .co-alert[hidden] { display: none; }
+.co-section { display: grid; gap: 12px; }
+.co-section h2 { margin: 0; font-size: 1.2rem; }
+.co-empty { margin: 0; padding: 14px; border: 1px dashed var(--hh-line-strong); border-radius: 14px; color: var(--hh-ink-soft); }
+.co-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .co-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.co-card { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--hh-line); border-radius: 20px; background: var(--hh-paper-2); box-shadow: var(--hh-shadow-sm); align-content: start; }
+.co-card[data-unlocked="false"] { background: var(--hh-paper); }
+.co-card-top { display: flex; gap: 12px; align-items: center; }
+.co-badge { display: grid; place-items: center; width: 56px; height: 56px; flex: 0 0 56px; border-radius: 18px; background: var(--hh-violet-wash); font-size: 1.8rem; }
+.co-card[data-unlocked="false"] .co-badge { filter: grayscale(1); opacity: 0.6; }
+.co-name { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.co-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; background: var(--hh-mint-wash); color: var(--hh-mint-ink); }
+.co-pill--locked { background: var(--hh-paper-3); color: var(--hh-ink-soft); }
+.co-desc { margin: 0; color: var(--hh-ink-soft); font-size: 0.95rem; }
+.co-cond { margin: 0; font-size: 0.9rem; }
+.co-bar { height: 10px; border-radius: 999px; background: var(--hh-paper-3); overflow: hidden; }
+.co-bar-fill { height: 100%; background: var(--hh-violet); border-radius: 999px; }
+.co-progress-text { margin: 0; font-size: 0.85rem; color: var(--hh-ink-soft); font-variant-numeric: tabular-nums; }
+.co-cheer { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--hh-butter); color: var(--hh-butter-ink); font-size: 0.9rem; }
+.co-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--hh-paper-2); border: 1px solid var(--hh-line); font-size: 0.9rem; }
+.co-plants { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.co-plant { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--hh-paper-2); border: 1px solid var(--hh-line); }
+.co-plant[data-blooming="true"] { background: var(--hh-mint-wash); }
+
+/* Challenge and quest cards */
+.co-quest, .co-challenge { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--hh-line); border-radius: 18px; background: var(--hh-paper-2); }
+.co-quest[data-done="true"] { background: var(--hh-mint-wash); }
+.co-challenge[data-state="joined"] { border-color: var(--hh-violet); }
+.co-tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; background: var(--hh-violet-wash); color: var(--hh-violet-deep); }
+.co-week { margin: 0; color: var(--hh-ink-faint); font-size: 0.9rem; }
+.co-habits { margin: 0; color: var(--hh-ink-soft); font-size: 0.9rem; }
+
+/* Shared dialogs (celebrations, share cards) */
+.cx-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--hh-ink) 40%, transparent); }
+.cx-panel { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; display: grid; gap: 12px; padding: 22px; border-radius: 24px; background: var(--hh-paper); color: var(--hh-ink); box-shadow: var(--hh-shadow-lift); text-align: center; }
+.cx-kicker { margin: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--hh-mint-ink); }
+.cx-emoji { margin: 0; font-size: 4rem; line-height: 1; }
+.cx-title { margin: 0; font-size: 1.5rem; }
+.cx-cheer { margin: 0; font-style: italic; color: var(--hh-ink-soft); }
+.cx-help { margin: 0; color: var(--hh-ink-faint); font-size: 0.9rem; }
+.cx-card svg { width: 100%; height: auto; display: block; border-radius: 16px; }
+.cx-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.cx-celebrate { animation: cx-rise 260ms ease-out; }
+@keyframes cx-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Comeback card on Today */
+.cb-card { display: grid; gap: 10px; padding: 18px; border-radius: 22px; background: var(--hh-violet-wash); border: 1px solid var(--hh-line); margin-bottom: 16px; }
+.cb-title { margin: 0; font-size: 1.25rem; }
+.cb-reassure, .cb-kept, .cb-greet, .cb-help { margin: 0; }
+.cb-reassure { color: var(--hh-mint-ink); font-weight: 600; }
+.cb-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cb-legend { font-weight: 600; margin-bottom: 4px; }
+.cb-choice { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.cb-choice input { width: 20px; height: 20px; }
+.cb-link { color: var(--hh-violet-deep); font-weight: 600; }
+.cb-quests { margin: 0 0 12px; color: var(--hh-ink-soft); font-size: 0.95rem; }
+
+.co :focus-visible, .cx-overlay :focus-visible, .cb-card :focus-visible { outline: 3px solid var(--hh-focus); outline-offset: 2px; }
+.co .hh-btn, .cx-overlay .hh-btn, .cb-card .hh-btn { min-height: 44px; }
+
+html[data-motion="reduced"] .cx-celebrate, html[data-motion="reduced"] .co *, html[data-motion="reduced"] .cx-overlay * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .cx-celebrate { animation: none; }
+}
+
+/* Connecting with others on a challenge (optional) */
+.co-share { display: grid; gap: 8px; margin-top: 4px; }
+.co-check { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.co-check input { margin-top: 4px; min-width: 18px; min-height: 18px; }
+.co-share-detail { display: grid; gap: 6px; padding-left: 26px; }
+.co-community { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--hh-line); }
+.co-sub { margin: 0; font-size: 1rem; }
+.co-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.co-person { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--hh-radius-sm); background: var(--hh-paper-2); }
+.co-person[data-you="true"] { background: var(--hh-violet-wash); }
+.co-person-name { margin: 0; font-weight: var(--hh-weight-mid); }
+.co-cheers { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.co-community .co-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.co-community input.hh-input { max-width: 200px; }

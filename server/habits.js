@@ -11,7 +11,7 @@ export const CATEGORIES = ['general', 'health', 'fitness', 'mind', 'learning', '
 export const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const VERSION_COLUMNS = 'effective_from, schedule_mode, schedule_mask, weekly_goal, monthly_goal, interval_days, habit_type, unit, target_value, stretch_value, gentle_value, gentle_label';
 
-export const HABIT_COLUMNS = `id, user_id, name, emoji, kind, weekly_goal, remind_at, created_on,
+export const HABIT_COLUMNS = `id, user_id, name, emoji, kind, weekly_goal, remind_at, remind_days, created_on,
   schedule_mode, schedule_mask, is_focus, category, archived_on, time_of_day, reason, difficulty, pet_id`;
 
 export class HabitError extends Error {

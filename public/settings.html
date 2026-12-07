@@ -33,6 +33,9 @@
       <ul class="hh-nav-links" aria-label="Main">
         <li><a href="index.html" data-nav="today">Today</a></li>
         <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="challenges.html" data-nav="quests">Quests</a></li>
+        <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
+        <li><a href="focus.html" data-nav="focus">Focus</a></li>
         <li><a href="settings.html" data-nav="settings" aria-current="page">Settings</a></li>
       </ul>
       <div class="hh-nav-end">
@@ -139,6 +142,35 @@
         <div class="set-row">
           <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-quiet-clear>Clear quiet hours</button>
         </div>
+        <label class="hh-field">
+          <span class="hh-label">Log reminder, how often</span>
+          <select class="hh-select" data-log-hours>
+            <option value="1">Every hour</option>
+            <option value="2">Every 2 hours</option>
+            <option value="3">Every 3 hours</option>
+            <option value="4">Every 4 hours</option>
+            <option value="6">Every 6 hours</option>
+            <option value="8">Every 8 hours</option>
+          </select>
+        </label>
+        <p class="hh-help">Counted from midnight in your time zone. Habit reminders keep their own times and days.</p>
+        <label class="set-switch">
+          <input type="checkbox" data-weekly-summary>
+          <span><strong>Weekly summary on Monday morning</strong><span class="hh-help">A short, encouraging look at your week.</span></span>
+        </label>
+        <label class="set-switch">
+          <input type="checkbox" data-companion-messages>
+          <span><strong>Companion messages in reminders</strong><span class="hh-help">Your companion's name and kind words in reminder text.</span></span>
+        </label>
+        <label class="set-switch">
+          <input type="checkbox" data-achievement-alerts>
+          <span><strong>Tell me when I earn an achievement</strong></span>
+        </label>
+        <label class="set-switch">
+          <input type="checkbox" data-comeback-reminders>
+          <span><strong>Gentle welcome-back reminder after a break</strong><span class="hh-help">At most one, after a week away. Never a reminder about what was missed.</span></span>
+        </label>
+        <p class="hh-help" data-permission-note role="status" hidden></p>
       </section>
 
       <section class="set-card" aria-labelledby="sec-timezone">

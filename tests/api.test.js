@@ -387,14 +387,13 @@ describe('buddies, XP and levels', () => {
 });
 
 describe('coaching, achievements and settings', () => {
-  test('a dismissed suggestion stays hidden', async () => {
+  test('the coach headline is on Today, and decisions need personal history first', async () => {
     const { c } = await signedInClient('coach');
     const today = (await c.get(`/api/today?${q}`)).body;
-    assert.ok(today.coach.some((item) => item.key === 'start:first'));
-    assert.equal((await c.post('/api/coach/start:first', { status: 'dismissed' })).status, 200);
-    const again = (await c.get(`/api/today?${q}`)).body;
-    assert.equal(again.coach.some((item) => item.key === 'start:first'), false);
-    assert.equal((await c.post('/api/coach/start:first', { status: 'maybe' })).status, 400);
+    assert.equal(today.coach.mode, 'general');
+    assert.equal(typeof today.coach.message, 'string');
+    const refused = await c.post('/api/coach/start:first/decision', { decision: 'dismiss' });
+    assert.equal(refused.status, 409);
   });
 
   test('a first tick unlocks the first-step achievement', async () => {

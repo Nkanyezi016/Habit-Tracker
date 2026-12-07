@@ -47,6 +47,12 @@
     quietStart: $('[data-quiet-start]'),
     quietEnd: $('[data-quiet-end]'),
     quietClear: $('[data-quiet-clear]'),
+    logHours: $('[data-log-hours]'),
+    weeklySummary: $('[data-weekly-summary]'),
+    companionMessages: $('[data-companion-messages]'),
+    achievementAlerts: $('[data-achievement-alerts]'),
+    comebackReminders: $('[data-comeback-reminders]'),
+    permissionNote: $('[data-permission-note]'),
     timezone: $('[data-timezone]'),
     timezoneDevice: $('[data-timezone-device]'),
     themes: $('[data-themes]'),
@@ -152,6 +158,12 @@
     chipList(el.times, state.options.preferredTimes, p.preferredTimes, (next) => run(() => savePrefs({ preferredTimes: next })), 'time');
 
     el.reminders.checked = Boolean(p.remindersOn);
+    el.logHours.value = String(p.logReminderHours ?? 2);
+    el.weeklySummary.checked = Boolean(p.weeklySummaryOn);
+    el.companionMessages.checked = p.companionMessagesOn !== false;
+    el.achievementAlerts.checked = p.achievementAlertsOn !== false;
+    el.comebackReminders.checked = p.comebackRemindersOn !== false;
+    showPermission();
     el.quietStart.value = p.quietStart || '';
     el.quietEnd.value = p.quietEnd || '';
     el.sound.checked = Boolean(p.soundOn);
@@ -336,6 +348,15 @@
   el.reminders.addEventListener('change', () => run(() => savePrefs({ remindersOn: el.reminders.checked }),
     el.reminders.checked ? 'Reminders are on.' : 'Reminders are paused.'));
 
+  // Notifications the browser has been refused stay refused: the app does not ask again, and says where to change it.
+  function showPermission() {
+    const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+    el.permissionNote.hidden = !denied;
+    el.permissionNote.textContent = denied
+      ? 'Notifications are blocked for this site in your browser, so reminders cannot reach this device. Allow them in your browser settings to receive them.'
+      : '';
+  }
+
   function quietChanged() {
     const start = el.quietStart.value;
     const end = el.quietEnd.value;
@@ -346,6 +367,15 @@
     run(() => savePrefs({ quietStart: start || null, quietEnd: end || null }), start ? 'Quiet hours saved.' : 'Quiet hours cleared.');
   }
   el.quietStart.addEventListener('change', quietChanged);
+  el.logHours.addEventListener('change', () => run(() => savePrefs({ logReminderHours: Number(el.logHours.value) }), 'Reminder frequency saved.'));
+  el.weeklySummary.addEventListener('change', () => run(() => savePrefs({ weeklySummaryOn: el.weeklySummary.checked }),
+    el.weeklySummary.checked ? 'Weekly summary is on.' : 'Weekly summary is off.'));
+  el.companionMessages.addEventListener('change', () => run(() => savePrefs({ companionMessagesOn: el.companionMessages.checked }),
+    'Reminder wording saved.'));
+  el.achievementAlerts.addEventListener('change', () => run(() => savePrefs({ achievementAlertsOn: el.achievementAlerts.checked }),
+    'Achievement alerts saved.'));
+  el.comebackReminders.addEventListener('change', () => run(() => savePrefs({ comebackRemindersOn: el.comebackReminders.checked }),
+    'Welcome-back reminder saved.'));
   el.quietEnd.addEventListener('change', quietChanged);
   el.quietClear.addEventListener('click', () => {
     el.quietStart.value = '';

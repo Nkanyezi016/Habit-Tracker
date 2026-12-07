@@ -4,11 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fffefb">
-  <link rel="manifest" href="manifest.webmanifest">
-  <title>Analysis | Flourish</title>
-  <meta name="description" content="Flourish helps you build better habits with motivational companions, one small step at a time.">
+  <meta name="description" content="My Growth: your habits over time, with a coach that explains every suggestion from your own history.">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>My Growth | Flourish</title>
   <script src="js/appearance.js"></script>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/components.css">
@@ -19,96 +18,178 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/brand.css">
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/growth.css">
   <script src="js/common.js" defer></script>
-  <script src="js/analysis.js" defer></script>
+  <script src="js/growth.js" defer></script>
+  <script src="js/recent.js" defer></script>
 </head>
-<body>
+<body class="today-page growth-page">
+  <a class="skip-link" href="#main">Skip to my growth</a>
+
   <header class="hh-nav">
     <div class="hh-container hh-nav-inner">
-      <a class="hh-logo" href="index.html" aria-label="Flourish home">
+      <a class="hh-logo" href="index.html" aria-label="Flourish, today">
         <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
         Flourish
       </a>
       <ul class="hh-nav-links" aria-label="Main">
         <li><a href="index.html" data-nav="today">Today</a></li>
-        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
-        <li><a href="settings.html" data-nav="settings">Settings</a></li>
+        <li><a href="analysis.html" data-nav="growth" aria-current="page">My Growth</a></li>
         <li><a href="index.html#add-habit" data-add-habit>Add habit</a></li>
+        <li><a href="challenges.html" data-nav="quests">Quests</a></li>
+        <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
+        <li><a href="focus.html" data-nav="focus">Focus</a></li>
+        <li><a href="settings.html" data-nav="settings">Settings</a></li>
       </ul>
       <div class="hh-nav-end">
-        <span class="hh-badge hh-badge--mint" data-date-stamp>Today</span>
         <span class="nav-user" data-user-name></span>
         <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-sign-out>Sign out</button>
       </div>
     </div>
   </header>
 
-  <main class="hh-container app-main">
-    <section class="tracker" aria-labelledby="analysis-heading">
-      <div class="tracker-panel hh-board">
-        <div class="hh-board-bar">
-          <span>Flourish, your look-back</span>
-        </div>
+  <main id="main" class="hh-container gr" tabindex="-1">
+    <header class="gr-head">
+      <h1 id="growth-heading">My <span class="hh-marker">growth</span></h1>
+      <p class="gr-lead">Your history, read plainly. Every rate counts only the days a habit was due, and today is counted once it is over.</p>
+    </header>
 
-        <div class="analysis-head">
-          <div>
-            <span class="hh-tagline-pill">Look how far you've come</span>
-            <h1 id="analysis-heading">Your <span class="hh-marker">progress</span></h1>
-          </div>
-          <div class="range-controls">
-            <div class="hh-toggle" role="tablist" aria-label="Choose a range">
-              <button type="button" role="tab" data-range="week" aria-selected="true">Week</button>
-              <button type="button" role="tab" data-range="month" aria-selected="false">Month</button>
-            </div>
-            <div class="range-nav" aria-label="Move between periods">
-              <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-step="-1" aria-label="Previous period">←</button>
-              <span class="range-label" data-range-label aria-live="polite">This week</span>
-              <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-step="1" aria-label="Next period">→</button>
-              <button class="hh-btn hh-btn--primary hh-btn--sm" type="button" data-reset>Now</button>
-            </div>
-          </div>
-        </div>
+    <div class="gr-alert" role="alert" data-alert hidden></div>
 
-        <p class="form-message" data-error role="status"></p>
+    <!-- Filters: date range, habit, category and completion type -->
+    <form class="gr-filters" data-filters aria-label="Filter my growth">
+      <div class="gr-presets" role="group" aria-label="Date range">
+        <button type="button" class="gr-chip" data-preset="30">Last 30 days</button>
+        <button type="button" class="gr-chip" data-preset="90" aria-pressed="true">Last 90 days</button>
+        <button type="button" class="gr-chip" data-preset="365">Last year</button>
+      </div>
+      <div class="gr-fields">
+        <label class="hh-field"><span class="hh-label">From</span><input class="hh-input" type="date" name="from" data-from></label>
+        <label class="hh-field"><span class="hh-label">To</span><input class="hh-input" type="date" name="to" data-to></label>
+        <label class="hh-field"><span class="hh-label">Habit</span><select class="hh-input" name="habit" data-habit><option value="">All habits</option></select></label>
+        <label class="hh-field"><span class="hh-label">Category</span><select class="hh-input" name="category" data-category><option value="">All categories</option></select></label>
+      </div>
+      <fieldset class="gr-type">
+        <legend class="hh-label">Count</legend>
+        <label><input type="radio" name="type" value="all" checked> Any completion</label>
+        <label><input type="radio" name="type" value="standard"> Full goal only</label>
+        <label><input type="radio" name="type" value="gentle"> Gentle only</label>
+      </fieldset>
+    </form>
 
-        <div class="stat-grid" data-stats aria-live="polite"></div>
+    <p class="gr-status" role="status" aria-live="polite" data-status></p>
 
-        <p class="best-day" data-best-day hidden></p>
+    <!-- The coach: explainable suggestions from the history -->
+    <section class="gr-card gr-coach" aria-labelledby="coach-heading">
+      <div class="gr-card-head">
+        <h2 id="coach-heading">Your coach</h2>
+        <span class="hh-badge hh-badge--outline" data-coach-mode>Rule-based</span>
+      </div>
+      <p class="gr-help" data-coach-message></p>
+      <div class="gr-insights" data-insights></div>
+      <h3 class="gr-sub">Experiments</h3>
+      <p class="gr-help">An experiment tries one change for two weeks, then compares the two periods. It shows what changed, not what caused it.</p>
+      <div class="gr-experiments" data-experiments></div>
+    </section>
 
-        <section class="chart-card hh-sketch" aria-labelledby="chart-heading">
-          <header>
-            <h2 id="chart-heading">Things done each day</h2>
-            <div class="legend" aria-hidden="true">
-              <span><i class="lg-habit"></i>Habits</span>
-              <span><i class="lg-activity"></i>Activities</span>
-            </div>
-          </header>
-          <div data-chart>
-            <div class="hh-loader">
-              <img src="assets/brand/flourish-butterfly.png" alt="">
-              <span>Gathering your week…</span>
-            </div>
-          </div>
-          <p class="chart-note">Future days stay empty until they arrive.</p>
-        </section>
-
-        <section class="chart-card hh-sketch" aria-labelledby="habits-heading">
-          <header>
-            <h2 id="habits-heading">Habits completed</h2>
-          </header>
-          <div data-habits></div>
-        </section>
-
-        <section class="chart-card hh-sketch" aria-labelledby="activities-heading">
-          <header>
-            <h2 id="activities-heading">Things you did</h2>
-          </header>
-          <div data-activities></div>
-        </section>
-
-        <p class="tracker-note">Numbers count days up to today. <strong>Small steps add up.</strong></p>
+    <!-- Overview -->
+    <section class="gr-card" aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Overview</h2>
+      <dl class="gr-stats" data-overview></dl>
+      <div class="gr-row">
+        <a class="hh-btn hh-btn--ghost hh-btn--sm" href="report.html?period=week" target="_blank" rel="noopener">Printable weekly report</a>
+        <a class="hh-btn hh-btn--ghost hh-btn--sm" href="report.html?period=month" target="_blank" rel="noopener">Printable monthly report</a>
       </div>
     </section>
+
+    <div class="gr-grid">
+      <section class="gr-card gr-wide" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">Your last 14 days</h2>
+        <p class="gr-help" data-recent-summary aria-live="polite"></p>
+        <div class="recent-chart" data-recent-chart></div>
+        <p class="gr-help">Each bar is the share of that day's habits you finished. It shows from your first day, so even a few days are a start.</p>
+      </section>
+
+      <section class="gr-card" aria-labelledby="trend-heading">
+        <h2 id="trend-heading">Daily and seven-day trend</h2>
+        <div data-trend></div>
+        <p class="gr-help">The thin line is each day's rate. The thick line is the rate over the seven days ending that day.</p>
+      </section>
+
+      <section class="gr-card" aria-labelledby="weekly-heading">
+        <h2 id="weekly-heading">Weekly consistency</h2>
+        <div data-weekly></div>
+      </section>
+
+      <section class="gr-card gr-wide" aria-labelledby="calendar-heading">
+        <h2 id="calendar-heading">Calendar</h2>
+        <div data-calendar></div>
+        <div class="gr-legend" data-legend></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="habits-heading">
+        <h2 id="habits-heading">Habits</h2>
+        <div data-habits></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="categories-heading">
+        <h2 id="categories-heading">Categories</h2>
+        <div data-categories></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="time-heading">
+        <h2 id="time-heading">Time of day</h2>
+        <div data-timeofday></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="weekday-heading">
+        <h2 id="weekday-heading">Weekdays</h2>
+        <div data-weekdays></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="levels-heading">
+        <h2 id="levels-heading">Full goal and gentle</h2>
+        <div data-levels></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="goals-heading">
+        <h2 id="goals-heading">Weekly and monthly goals</h2>
+        <div data-goals></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="statistics-heading">
+        <h2 id="statistics-heading">Statistics</h2>
+        <div data-statistics></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="bests-heading">
+        <h2 id="bests-heading">Personal bests and comebacks</h2>
+        <div data-bests></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="companions-heading">
+        <h2 id="companions-heading">Companions</h2>
+        <div data-companions></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="wellbeing-heading" data-wellbeing-card hidden>
+        <h2 id="wellbeing-heading">Mood and energy</h2>
+        <p class="gr-note">From the check-ins you chose to record. These describe your own records and are not a diagnosis or a score.</p>
+        <div data-wellbeing></div>
+      </section>
+
+      <section class="gr-card" aria-labelledby="focus-heading">
+        <h2 id="focus-heading">Focus time</h2>
+        <p class="gr-note">Recorded as you run focus sessions. It describes time spent, and is not a score.</p>
+        <div data-focus></div>
+        <div data-focus-days></div>
+      </section>
+
+      <section class="gr-card gr-wide" aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">Your timeline</h2>
+        <div data-timeline></div>
+      </section>
+    </div>
   </main>
 
   <nav class="mobile-nav" aria-label="Main">

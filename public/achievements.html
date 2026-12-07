@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffefb">
+  <meta name="description" content="Your achievement collection: milestones earned from your own habits, with the rewards they brought.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <title>Achievements | Flourish</title>
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/brand.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/collection.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/collection.js" defer></script>
+  <script src="js/achievements.js" defer></script>
+</head>
+<body class="today-page collection-page">
+  <a class="skip-link" href="#main">Skip to achievements</a>
+
+  <header class="hh-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-logo" href="index.html" aria-label="Flourish, today">
+        <img class="hh-logo-mark" src="assets/brand/flourish-butterfly.png" alt="" width="32" height="32">
+        Flourish
+      </a>
+      <ul class="hh-nav-links" aria-label="Main">
+        <li><a href="index.html" data-nav="today">Today</a></li>
+        <li><a href="analysis.html" data-nav="growth">My Growth</a></li>
+        <li><a href="challenges.html" data-nav="quests">Quests</a></li>
+        <li><a href="achievements.html" data-nav="achievements">Achievements</a></li>
+        <li><a href="focus.html" data-nav="focus">Focus</a></li>
+        <li><a href="settings.html" data-nav="settings">Settings</a></li>
+      </ul>
+      <div class="hh-nav-end">
+        <span class="nav-user" data-user-name></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-sign-out>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="co" tabindex="-1">
+    <header class="co-head">
+      <h1>Your <span class="hh-marker">collection</span></h1>
+      <p class="co-lead" data-summary>Milestones from your own habits. Each one is kept once you have earned it.</p>
+      <p class="co-help">Achievements stay with you. A break never takes one away, and nothing here counts a missed day against you.</p>
+    </header>
+
+    <p class="co-alert" role="alert" data-alert hidden></p>
+
+    <section class="co-section" aria-labelledby="co-groups">
+      <h2 id="co-groups" class="sr-only">Achievements</h2>
+      <div data-groups></div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Main">
+    <a href="index.html" data-nav="today"><span aria-hidden="true">🌿</span> Today</a>
+    <a href="challenges.html" data-nav="quests"><span aria-hidden="true">🎯</span> Quests</a>
+    <a href="achievements.html" data-nav="achievements" aria-current="page"><span aria-hidden="true">🏆</span> Achievements</a>
+  </nav>
+</body>
+</html>

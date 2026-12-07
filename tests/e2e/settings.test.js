@@ -23,6 +23,8 @@ after(async () => {
 beforeEach(async () => {
   context = await browser.newContext({ viewport: { width: 1200, height: 900 }, acceptDownloads: true });
   page = await context.newPage();
+  // Fonts come from Google; block them so a slow network cannot stall a test. The app falls back to system fonts.
+  await context.route(/fonts\.googleapis\.com/, (route) => route.abort());
 });
 
 afterEach(async () => {
@@ -117,6 +119,8 @@ describe('profile and preferences', () => {
     await page.waitForFunction(() => document.querySelector('[data-status]').textContent.includes('Quiet hours saved'));
     await page.reload();
     await page.waitForSelector('#set-name');
+    // Wait for the saved values to reach the form, not just the page shell.
+    await page.waitForFunction(() => document.querySelector('[data-quiet-start]').value === '22:00' && document.querySelector('[data-gentle]').checked);
     assert.equal(await page.isChecked('[data-gentle]'), true);
     assert.equal(await page.isChecked('[data-reminders]'), false);
     assert.equal(await page.inputValue('[data-quiet-start]'), '22:00');

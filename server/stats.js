@@ -20,6 +20,7 @@
 //
 // Expectations exclude days a habit is not active (before it was planted or after it was archived), rest days,
 // and paused days. A day that is not due never breaks a streak. An unfinished current day or period never breaks one.
+import { daysOfMask } from './schedule.js';
 import {
   isDayKey,
   localDayKey,
@@ -556,6 +557,7 @@ export function computeToday({ habits, completions = [], progress = [], today, d
         reason: habit.reason ?? null,
         difficulty: habit.difficulty || 'medium',
         remindAt: habit.remind_at ?? null,
+        remindDays: daysOfMask(habit.remind_days),
         category: habit.category,
         timeOfDay: habit.time_of_day || 'anytime',
         priority: chosen.has(habit.id),

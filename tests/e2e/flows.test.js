@@ -29,6 +29,8 @@ after(async () => {
 beforeEach(async () => {
   context = await browser.newContext({ viewport: DESKTOP });
   page = await context.newPage();
+  // Fonts come from Google; block them so a slow network cannot stall a test. The app falls back to system fonts.
+  await context.route(/fonts\.googleapis\.com/, (route) => route.abort());
 });
 
 afterEach(async () => {
@@ -48,6 +50,15 @@ async function register(name, email, password = 'a-good-pass') {
 }
 
 // Buddies are not chosen any more; the board opens straight away.
+// Gentle Mode is switched on and off in Settings. Today then shows whether it is on.
+async function setGentle(on) {
+  await page.goto(url('/settings.html'));
+  await page.waitForSelector('[data-gentle]');
+  if (on) await page.check('[data-gentle]');
+  else await page.uncheck('[data-gentle]');
+  await page.waitForFunction(async (want) => (await (await fetch('/api/session')).json()).user.gentleMode === want, on);
+}
+
 async function pickBuddy() {
   await page.waitForSelector('[data-welcome]:not(:empty)');
 }
@@ -100,7 +111,7 @@ describe('navigation between pages', () => {
     await pickBuddy();
     await page.click('.hh-nav-links a[href="analysis.html"], [data-nav="analysis"]');
     await page.waitForURL('**/analysis.html');
-    await page.waitForSelector('[data-stats] .stat-card');
+    await page.waitForSelector('[data-overview] .gr-stat');
     await page.click('.hh-logo');
     await page.waitForURL('**/index.html');
   });
@@ -217,7 +228,7 @@ describe('sign-in', () => {
 });
 
 describe('the board', () => {
-  test('a habit can be added, ticked and unticked, and Gentle Mode can be toggled', async () => {
+  test('a habit can be added, ticked and unticked, and Gentle Mode can be switched on in Settings', async () => {
     await register('Doer', uniqueEmail('doer'));
     await pickBuddy();
     await page.fill('#habit-name', 'Stretch');
@@ -228,12 +239,10 @@ describe('the board', () => {
     await page.click('.habit-check >> nth=0');
     await page.waitForFunction(() => !document.querySelector('.habit-row.is-done'));
 
-    assert.equal(await page.getAttribute('[data-gentle-toggle]', 'aria-pressed'), 'false');
-    await page.click('[data-gentle-toggle]');
-    await page.waitForFunction(() => document.querySelector('[data-gentle-toggle]').getAttribute('aria-pressed') === 'true');
-    await page.reload();
-    await page.waitForSelector('[data-gentle-toggle]');
-    assert.equal(await page.getAttribute('[data-gentle-toggle]', 'aria-pressed'), 'true');
+    await setGentle(true);
+    await page.goto(url('/index.html'));
+    await page.waitForSelector('[data-gentle-status]', { state: 'visible' });
+    assert.match(await page.textContent('[data-gentle-status]'), /Gentle Mode is on/);
   });
 
   test('the loading state clears once the board is ready', async () => {
@@ -509,26 +518,31 @@ describe('Gentle Mode on the dashboard', () => {
   }
 
   async function gentleOn() {
-    await page.click('[data-gentle-toggle]');
-    await page.waitForFunction(() => document.querySelector('[data-gentle-toggle]').getAttribute('aria-pressed') === 'true');
+    await setGentle(true);
+    await page.goto(url('/index.html'));
+    await page.waitForSelector('.habit-row');
+    await page.waitForSelector('[data-gentle-status]', { state: 'visible' });
   }
 
-  test('the switch is off by default, turns on and off, and keeps its state after a reload', async () => {
+  async function gentleState() {
+    return page.evaluate(async () => (await (await fetch('/api/session')).json()).user.gentleMode);
+  }
+
+  test('the switch is off by default, turns on and off in Settings, and keeps its state after a reload', async () => {
     await register('Switch', uniqueEmail('switch'));
     await pickBuddy();
     await addHabit('Read');
-    assert.equal(await page.getAttribute('[data-gentle-toggle]', 'aria-pressed'), 'false');
+    assert.equal(await gentleState(), false);
     await gentleOn();
-    assert.match(await page.textContent('[data-gentle-text]'), /smallest version|Standard goals are unchanged/);
-    await page.reload();
-    await page.waitForSelector('[data-welcome]:not(:empty)');
-    await page.waitForSelector('.habit-row');
-    assert.equal(await page.getAttribute('[data-gentle-toggle]', 'aria-pressed'), 'true', 'still on after a reload');
-    await page.click('[data-gentle-toggle]');
-    await page.waitForFunction(() => document.querySelector('[data-gentle-toggle]').getAttribute('aria-pressed') === 'false');
+    assert.match(await page.textContent('[data-gentle-status]'), /Gentle Mode is on/);
     await page.reload();
     await page.waitForSelector('.habit-row');
-    assert.equal(await page.getAttribute('[data-gentle-toggle]', 'aria-pressed'), 'false', 'switched back off after a reload');
+    assert.equal(await page.locator('[data-gentle-status]').isVisible(), true, 'still on after a reload');
+    await setGentle(false);
+    await page.goto(url('/index.html'));
+    await page.waitForSelector('.habit-row');
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator('[data-gentle-status]').isVisible(), false, 'switched back off after a reload');
   });
 
   test('a small step is recorded, shows its own wording, and can be undone; it survives a reload', async () => {
@@ -592,10 +606,9 @@ describe('Gentle Mode on the dashboard', () => {
     await page.click(`${rowFor('Beta')} .focus-button`);
     await page.waitForSelector(`${rowFor('Beta')}.is-focus`);
     assert.equal(await page.isDisabled(`${rowFor('Gamma')} .focus-button`), true, 'a third focus is held back');
-    assert.match(await page.textContent('[data-gentle-focus]'), /Alpha and Beta/);
     await page.reload();
     await page.waitForSelector(`${rowFor('Alpha')}.is-focus`);
-    assert.match(await page.textContent('[data-gentle-focus]'), /Alpha and Beta/);
+    assert.equal(await page.locator(`${rowFor('Beta')}.is-focus`).count(), 1, 'the focus survives a reload');
     await page.click(`${rowFor('Alpha')} .focus-button.is-on`);
     await page.waitForSelector(`${rowFor('Alpha')}:not(.is-focus)`);
   });
@@ -625,7 +638,9 @@ describe('Gentle Mode on the dashboard', () => {
     await pickBuddy();
     await addHabit('Breathe');
     await gentleOn();
-    assert.equal(await page.evaluate(() => document.querySelector('[data-gentle-bar]').classList.contains('is-entering')), false);
+    await page.goto(url('/index.html'));
+    await page.waitForSelector('[data-gentle-status]', { state: 'visible' });
+    assert.equal(await page.evaluate(() => document.querySelector('[data-gentle-status]').getAnimations().length), 0, 'no animation on the status line');
   });
 
   test('on a phone the Gentle Mode bar and rows fit without sideways scrolling', async () => {
@@ -639,7 +654,7 @@ describe('Gentle Mode on the dashboard', () => {
     await page.waitForSelector(`${rowFor('A habit with')} .measure-label`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 0, `page is ${overflow}px wider than the screen`);
-    assert.equal(await page.isVisible('[data-gentle-toggle]'), true);
+    assert.equal(await page.isVisible('[data-gentle-status]'), true);
   });
 });
 

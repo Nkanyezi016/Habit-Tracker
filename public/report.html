@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flourish · Growth report</title>
+  <meta name="description" content="A printable weekly or monthly report of your habits: what went well, what was hard, milestones and next steps.">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <script src="js/appearance.js"></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Lexend:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/report.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/report.js" defer></script>
+</head>
+<body class="report-page">
+  <a class="skip-link" href="#main">Skip to report</a>
+  <header class="hh-nav report-nav">
+    <div class="hh-container hh-nav-inner">
+      <a class="hh-brand" href="index.html">Flourish</a>
+      <nav class="hh-nav-links" aria-label="Main">
+        <a href="analysis.html">My Growth</a>
+        <a href="index.html">Today</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="rp">
+    <div class="rp-controls" data-controls>
+      <div class="rp-period" role="group" aria-label="Report period">
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-period="week" aria-pressed="true">Weekly</button>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-period="month" aria-pressed="false">Monthly</button>
+      </div>
+      <div class="rp-step">
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-step="-1">Earlier</button>
+        <span data-range class="rp-range" aria-live="polite"></span>
+        <button class="hh-btn hh-btn--ghost hh-btn--sm" type="button" data-step="1">Later</button>
+      </div>
+      <button class="hh-btn hh-btn--primary hh-btn--sm" type="button" data-print>Print or save as PDF</button>
+    </div>
+    <p class="rp-alert" data-alert role="alert" hidden></p>
+    <header class="rp-head">
+      <p class="rp-kicker" data-kicker></p>
+      <h1 data-title>Your growth report</h1>
+      <p class="rp-lead" data-lead></p>
+    </header>
+    <section class="rp-section" aria-labelledby="rp-acc">
+      <h2 id="rp-acc">Accomplishments</h2>
+      <ul class="rp-list" data-accomplishments></ul>
+    </section>
+    <section class="rp-section" aria-labelledby="rp-chal">
+      <h2 id="rp-chal">Challenges</h2>
+      <ul class="rp-list" data-challenges></ul>
+    </section>
+    <section class="rp-section" aria-labelledby="rp-mile">
+      <h2 id="rp-mile">Milestones</h2>
+      <ul class="rp-list" data-milestones></ul>
+    </section>
+    <section class="rp-section" aria-labelledby="rp-next">
+      <h2 id="rp-next">Next steps</h2>
+      <ul class="rp-list" data-next></ul>
+    </section>
+    <section class="rp-section" aria-labelledby="rp-habits">
+      <h2 id="rp-habits">Habits in this period</h2>
+      <table class="rp-table" data-habits>
+        <thead><tr><th scope="col">Habit</th><th scope="col">Done</th><th scope="col">Rate</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <section class="rp-section" aria-labelledby="rp-days">
+      <h2 id="rp-days">Weekdays</h2>
+      <table class="rp-table" data-weekdays>
+        <thead><tr><th scope="col">Day</th><th scope="col">Scheduled days</th><th scope="col">Rate</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+    <footer class="rp-foot">
+      <p>Generated from your own history on <span data-generated></span>. Rates count only days a habit was scheduled. Patterns describe what happened and do not show what caused it.</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -16,7 +16,9 @@ self.addEventListener('push', (event) => {
       tag: data.tag || 'log-reminder',
       icon: '/assets/icons/icon-192.png',
       badge: '/assets/icons/icon-192.png',
-      data: { url: data.url || '/' }
+      // A habit reminder can be snoozed from the notification itself.
+      actions: data.habitId ? [{ action: 'snooze-hour', title: 'Snooze 1 hour' }] : [],
+      data: { url: data.url || '/', habitId: data.habitId || null }
     })
   );
 });
@@ -24,6 +26,20 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = (event.notification.data && event.notification.data.url) || '/';
+  const habitId = event.notification.data && event.notification.data.habitId;
+
+  if (event.action === 'snooze-hour' && habitId) {
+    // Puts this habit's reminder off for an hour. Uses the same sign-in as the app; nothing else is sent.
+    event.waitUntil(
+      fetch('/api/reminders/snooze', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ habitId, minutes: 60 })
+      }).catch(() => {})
+    );
+    return;
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {

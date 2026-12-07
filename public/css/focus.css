@@ -1,0 +1,134 @@
+/* The focus page. Colours come from the design tokens, so light, dark and high-contrast themes apply. */
+.focus-page .focus { max-width: 44rem; margin-inline: auto; padding: 1.5rem 1rem 6rem; }
+
+.focus-form { display: grid; gap: 1.25rem; }
+.focus-field { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; min-width: 0; }
+.focus-field > span,
+.focus-field legend { font-weight: 600; color: var(--hh-ink); padding: 0; }
+.focus-field select,
+.focus-custom input {
+  font: inherit;
+  color: var(--hh-ink);
+  background: var(--hh-paper);
+  border: 1px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-sm);
+  padding: 0.6rem 0.75rem;
+  min-height: 2.75rem;
+}
+.focus-hint { color: var(--hh-ink-soft); font-size: var(--hh-size-sm); }
+
+.focus-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.focus-chip { position: relative; }
+.focus-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.focus-chip span {
+  display: inline-block;
+  padding: 0.55rem 0.95rem;
+  min-height: 2.75rem;
+  border-radius: var(--hh-radius-pill);
+  border: 1px solid var(--hh-line-strong);
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+  line-height: 1.4;
+}
+.focus-chip input:checked + span { background: var(--hh-violet-wash); border-color: var(--hh-violet); font-weight: 600; }
+.focus-chip input:focus-visible + span { outline: 3px solid var(--hh-focus); outline-offset: 2px; }
+
+.focus-custom { display: grid; gap: 0.35rem; max-width: 14rem; }
+
+.focus-live { display: grid; gap: 1.5rem; justify-items: center; text-align: center; }
+.focus-stage { display: grid; gap: 1.25rem; justify-items: center; }
+
+.focus-ring { position: relative; width: min(20rem, 80vw); aspect-ratio: 1; }
+.focus-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.focus-ring-track { fill: none; stroke: var(--hh-line); stroke-width: 10; }
+.focus-ring-progress {
+  fill: none;
+  stroke: var(--hh-mint-ink);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s linear;
+}
+.focus-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.focus-phase { margin: 0; font-weight: 600; color: var(--hh-ink-soft); text-transform: uppercase; letter-spacing: 0.08em; font-size: var(--hh-size-sm); }
+.focus-time { margin: 0; font-size: clamp(2.5rem, 9vw, 3.6rem); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--hh-ink); }
+.focus-status { margin: 0; color: var(--hh-ink-soft); min-height: 1.4em; }
+
+.focus-companion { display: grid; justify-items: center; gap: 0.4rem; max-width: 26rem; }
+.focus-companion-figure { font-size: 3rem; line-height: 1; display: inline-block; }
+.focus-companion[data-activity] .focus-companion-figure { animation: focus-bob 3.2s ease-in-out infinite; }
+.focus-companion p { margin: 0; color: var(--hh-ink); }
+
+.focus-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+
+.focus-summary { display: grid; gap: 0.75rem; }
+.focus-summary h2,
+.focus-summary p { margin: 0; }
+
+.focus-history { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.4rem; }
+.focus-row,
+.focus-empty {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr auto auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius-sm);
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+}
+.focus-empty { display: block; color: var(--hh-ink-soft); }
+.focus-row-status { color: var(--hh-ink-soft); font-size: var(--hh-size-sm); }
+.focus-row-minutes { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+@media (max-width: 560px) {
+  .focus-row { grid-template-columns: 1fr auto; }
+  .focus-row-what { grid-column: 1 / -1; }
+}
+
+@keyframes focus-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-ring-progress { transition: none; }
+  .focus-companion[data-activity] .focus-companion-figure { animation: none; }
+}
+
+/* Habit stacks on the focus page. */
+.stack-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.75rem; }
+.stack-item {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius);
+  background: var(--hh-paper);
+  color: var(--hh-ink);
+}
+.stack-item p { margin: 0; }
+.stack-habit { font-weight: 600; }
+.stack-sentence { line-height: var(--hh-leading); }
+.stack-step { color: var(--hh-ink-soft); }
+.stack-obstacles { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+.stack-obstacle { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
+.stack-obstacle-note { color: var(--hh-ink-soft); }
+.stack-log { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; }
+.stack-log .focus-field { flex: 1 1 14rem; }
+.stack-log input {
+  font: inherit;
+  color: var(--hh-ink);
+  background: var(--hh-paper);
+  border: 1px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-sm);
+  padding: 0.55rem 0.7rem;
+  min-height: 2.5rem;
+}

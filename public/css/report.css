@@ -1,0 +1,32 @@
+/* Flourish: growth report. Screen and print. Tokens only. */
+.rp { max-width: 820px; margin: 0 auto; padding: 20px 16px 64px; color: var(--hh-ink); font-family: var(--hh-font-sans); display: grid; gap: 22px; }
+.rp * { min-width: 0; }
+.rp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.rp-period, .rp-step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rp-range { font-variant-numeric: tabular-nums; color: var(--hh-ink-soft); }
+.rp-alert { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--hh-coral); color: var(--hh-on-violet); }
+.rp-head { display: grid; gap: 6px; }
+.rp-kicker { margin: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--hh-ink-faint); }
+.rp-head h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.1rem); }
+.rp-lead { margin: 0; color: var(--hh-ink-soft); }
+.rp-section { padding: 16px 18px; border: 1px solid var(--hh-line); border-radius: 18px; background: var(--hh-paper-2); }
+.rp-section h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.rp-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.rp-table th, .rp-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--hh-line); overflow-wrap: anywhere; }
+.rp-table td { font-variant-numeric: tabular-nums; }
+.rp-foot { font-size: 0.85rem; color: var(--hh-ink-faint); }
+.rp button:focus-visible, .rp a:focus-visible { outline: 3px solid var(--hh-focus); outline-offset: 2px; }
+.rp .hh-btn { min-height: 44px; }
+
+@media (max-width: 520px) {
+  .rp-controls { flex-direction: column; align-items: stretch; }
+}
+@media print {
+  @page { margin: 16mm; }
+  body { background: #fff; color: #000; }
+  .report-nav, .rp-controls, .rp-alert, .skip-link, .mobile-nav { display: none !important; }
+  .rp { padding: 0; max-width: none; gap: 14px; }
+  .rp-section { break-inside: avoid; background: #fff; border-color: #bbb; box-shadow: none; }
+  .rp-foot { color: #444; }
+}

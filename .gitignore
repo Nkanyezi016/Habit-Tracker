@@ -1,3 +1,9 @@
 node_modules/
 data/
 *.log
+*.db
+*.db-*
+*.backup*
+.env
+.env.*
+review/

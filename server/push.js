@@ -1,15 +1,29 @@
-// Web Push: the 2-hourly log reminder, and a reminder for each habit at the time the user chose.
-// Reminders are skipped on rest days and on days a habit is not scheduled.
+// Web Push: the reminders people chose. Each device is checked once a minute, on the clock of the person's own timezone.
+//
+// What is sent, and when:
+// - The log reminder, every N hours from local midnight (the person chooses N: 1, 2, 3, 4, 6 or 8).
+// - A habit reminder at the habit's time, on the weekdays the habit has chosen, unless it is snoozed, paused,
+//   archived, already done that day, or on a rest day.
+// - An optional weekly summary on Monday morning.
+// - Achievement notices, when they are unlocked, and a gentle comeback reminder once per break.
+//
+// Every reminder is claimed in reminder_sent before it is sent, so a restart or an overlapping check cannot send it twice.
+// Quiet hours and the reminders switch apply to every kind except the explicit test reminder.
 import * as webpush from 'web-push';
 import { db } from './db.js';
 import { isScheduled, isEligible, isPeriodHabit } from './stats.js';
-import { loadHabitGraph } from './habits.js';
-import { cleanTimeZone, localClock } from './dates.js';
+import { loadHabitGraph, loadRest } from './habits.js';
+import { addDays, cleanTimeZone, localClock, diffDays } from './dates.js';
 import { readPrefs } from './prefs.js';
 import { reminderAllowed } from './quiet.js';
+import {
+  habitReminderDue, logReminderDue, weeklySummaryDue, comebackReminderDue, isSnoozed, snoozeJustEnded, remindsOn, SNOOZE_MINUTES,
+  habitReminderText, logReminderText, weeklySummaryText, comebackText, achievementText
+} from './schedule.js';
+import { GameError } from './bloom.js';
 
-const REMINDER_MINUTES = Number(process.env.REMINDER_INTERVAL_MINUTES) || 120;
-const HABIT_CHECK_SECONDS = 60;
+const TICK_SECONDS = 60;
+const KEEP_SENT_DAYS = 30;
 
 const getSetting = db.prepare('SELECT value FROM settings WHERE key = ?');
 const putSetting = db.prepare(
@@ -53,22 +67,20 @@ export function removeSubscription(userId, endpoint) {
   db.prepare('DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?').run(endpoint, userId);
 }
 
-function reminderFor(userId, { test = false } = {}) {
+function buddyNameOf(userId) {
   const pet = db.prepare('SELECT name FROM pets WHERE user_id = ? ORDER BY id LIMIT 1').get(userId);
-  const buddy = pet?.name || 'Your buddy';
-  return JSON.stringify({
-    title: test ? 'Test reminder' : 'Flourish',
-    body: `${buddy} is waiting! Tick off a habit, or add something you did today.`,
-    url: '/',
-    tag: 'log-reminder'
-  });
+  return pet?.name || 'Your buddy';
+}
+
+function devicesOf(userId) {
+  return db.prepare('SELECT endpoint, user_id, p256dh, auth, timezone FROM push_subscriptions WHERE user_id = ?').all(userId);
 }
 
 async function deliver(row, payload) {
   try {
     await webpush.sendNotification(
       { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
-      payload,
+      JSON.stringify({ url: '/', ...payload }),
       { TTL: 60 * 60 }
     );
     return true;
@@ -83,97 +95,173 @@ async function deliver(row, payload) {
   }
 }
 
-export async function sendReminders(now = new Date()) {
-  const rows = db.prepare('SELECT endpoint, user_id, p256dh, auth, timezone FROM push_subscriptions').all();
-  let sent = 0;
-  for (const row of rows) {
-    // Switched-off reminders and quiet hours both hold this back. Times follow the person's own timezone.
-    const prefs = readPrefs(row.user_id);
-    const { time } = localClock(prefs.timezone || row.timezone, now);
-    if (!reminderAllowed(prefs, time)) continue;
-    if (await deliver(row, reminderFor(row.user_id))) sent += 1;
-  }
-  return sent;
+// Claims a reminder for this user and key. Returns false when it was already sent.
+function claim(userId, refKey, day) {
+  const info = db.prepare('INSERT OR IGNORE INTO reminder_sent (user_id, ref_key, sent_on) VALUES (?, ?, ?)')
+    .run(userId, refKey, day);
+  return info.changes === 1;
 }
 
 export async function sendTestReminder(userId) {
-  const rows = db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE user_id = ?').all(userId);
   let sent = 0;
-  for (const row of rows) {
-    if (await deliver(row, reminderFor(userId, { test: true }))) sent += 1;
+  for (const row of devicesOf(userId)) {
+    if (await deliver(row, { title: 'Test reminder', body: `${buddyNameOf(userId)} says hello. Reminders are working.`, tag: 'test' })) sent += 1;
   }
   return sent;
 }
 
-// Habits due at this minute on each device's clock, and not yet ticked for that day.
-const dueHabits = db.prepare(`
-  SELECT h.id, h.name, h.schedule_mode, h.schedule_mask, h.weekly_goal, h.created_on, h.archived_on FROM habits h
-  WHERE h.user_id = ?
-    AND h.kind = 'habit'
-    AND h.remind_at = ?
-    AND h.created_on <= ?
-    AND h.archived_on IS NULL
-    AND NOT EXISTS (SELECT 1 FROM completions c WHERE c.habit_id = h.id AND c.day = ?)
-    AND NOT EXISTS (SELECT 1 FROM rest_days r WHERE r.user_id = h.user_id AND r.day = ?)
-`);
+function completionsBetween(userId, from, to) {
+  return db.prepare(`
+    SELECT COUNT(*) AS n, COUNT(DISTINCT c.day) AS days FROM completions c
+    JOIN habits h ON h.id = c.habit_id
+    WHERE h.user_id = ? AND c.day >= ? AND c.day < ?
+  `).get(userId, from, to);
+}
 
-// Keys of reminders already sent, so a habit is only nudged once per device per minute.
-const sentHabitReminders = new Set();
+function lastCompletionDay(userId) {
+  const row = db.prepare(`
+    SELECT MAX(c.day) AS day FROM completions c JOIN habits h ON h.id = c.habit_id WHERE h.user_id = ?
+  `).get(userId);
+  return row?.day ?? null;
+}
 
-export async function sendHabitReminders(now = new Date()) {
-  const subscriptions = db.prepare('SELECT endpoint, user_id, p256dh, auth, timezone FROM push_subscriptions').all();
+// The general reminders for one device at one moment: log, weekly summary and comeback. Returns the number sent.
+async function generalFor(userId, device, prefs, now, buddy) {
+  const { day, time } = localClock(prefs.timezone || device.timezone, now);
+  if (!reminderAllowed(prefs, time)) return 0;
   let sent = 0;
+  const send = async (refKey, payload) => {
+    if (!claim(userId, `${refKey}:${device.endpoint}`, day)) return;
+    if (await deliver(device, payload)) sent += 1;
+  };
 
-  for (const subscription of subscriptions) {
-    // Quiet hours and the reminders switch come from the account; the time is read in the account's timezone.
-    const prefs = readPrefs(subscription.user_id);
-    const { day, time } = localClock(prefs.timezone || subscription.timezone, now);
-    if (!reminderAllowed(prefs, time)) continue;
-    // Reminders follow each habit's schedule as it stood that day. Paused habits stay quiet, and weekly or
-    // monthly goals remind every day.
-    const graph = new Map(loadHabitGraph(subscription.user_id).map((item) => [item.id, item]));
-    for (const row of dueHabits.all(subscription.user_id, time, day, day, day)) {
-      const habit = graph.get(row.id);
-      if (!habit || !isEligible(habit, day) || !(isScheduled(habit, day) || isPeriodHabit(habit, day))) continue;
-      const key = `${day} ${time} ${habit.id} ${subscription.endpoint}`;
-      if (sentHabitReminders.has(key)) continue;
-      sentHabitReminders.add(key);
+  if (logReminderDue({ hours: prefs.logReminderHours, time })) {
+    await send(`log:${day}:${time}`, logReminderText(buddy, prefs.companionMessagesOn));
+  }
 
-      const payload = JSON.stringify({
-        title: `Time for ${habit.name}`,
-        body: 'Tick it off when you have done it.',
-        url: '/',
-        tag: `habit-${habit.id}`
-      });
-      if (await deliver(subscription, payload)) sent += 1;
+  if (prefs.weeklySummaryOn && weeklySummaryDue({ day, time })) {
+    const from = addDays(day, -7);
+    const totals = completionsBetween(userId, from, day);
+    await send(`weekly:${day}`, weeklySummaryText({
+      doneCount: Number(totals.n), activeDays: Number(totals.days), buddy, companionOn: prefs.companionMessagesOn
+    }));
+  }
+
+  const last = lastCompletionDay(userId);
+  if (last && prefs.comebackRemindersOn) {
+    const away = diffDays(last, day);
+    if (comebackReminderDue({ time, daysAway: away })) {
+      // Once per break: the key is the last day that was done before the break.
+      await send(`comeback:${last}`, comebackText(buddy, prefs.companionMessagesOn));
     }
   }
-
-  // Forget keys from days well in the past so the set stays small.
-  const cutoff = new Date(now.getTime() - 2 * 86_400_000).toISOString().slice(0, 10);
-  for (const key of sentHabitReminders) {
-    if (key.slice(0, 10) < cutoff) sentHabitReminders.delete(key);
-  }
-
   return sent;
+}
+
+// Habit reminders due for one device at this moment. Does not send: the caller claims and delivers them.
+export function dueHabitReminders(device, now = new Date()) {
+  const prefs = readPrefs(device.user_id);
+  const { day, time } = localClock(prefs.timezone || device.timezone, now);
+  if (!reminderAllowed(prefs, time)) return [];
+  const rest = loadRest(device.user_id);
+  const snoozes = new Map(db.prepare('SELECT habit_id, until FROM reminder_snoozes WHERE user_id = ?').all(device.user_id)
+    .map((row) => [row.habit_id, row.until]));
+  const completedToday = new Set(db.prepare('SELECT habit_id FROM completions WHERE user_id = ? AND day = ?').all(device.user_id, day)
+    .map((row) => row.habit_id));
+  const due = [];
+  for (const habit of loadHabitGraph(device.user_id)) {
+    if (habit.kind !== 'habit' || habit.archived_on || !habit.remind_at) continue;
+    if (completedToday.has(habit.id)) continue;
+    if (!isEligible(habit, day, rest) || !(isScheduled(habit, day) || isPeriodHabit(habit, day))) continue;
+    const snoozedUntil = snoozes.get(habit.id) ?? null;
+    const nowMs = now.getTime();
+    if (habitReminderDue({ remindAt: habit.remind_at, remindDays: habit.remind_days, day, time, snoozedUntil, nowMs })) {
+      due.push({ habit, day, time, key: `habit:${habit.id}:${day}:${time}:${device.endpoint}` });
+    } else if (snoozeJustEnded(snoozedUntil, nowMs) && remindsOn(habit.remind_days, day)) {
+      // The snoozed reminder comes back once, when its snooze ends.
+      due.push({ habit, day, time, key: `habit-snooze:${habit.id}:${snoozedUntil}:${device.endpoint}` });
+    }
+  }
+  return due;
+}
+
+export async function sendReminders(now = new Date()) {
+  const userIds = db.prepare('SELECT DISTINCT user_id FROM push_subscriptions').all().map((row) => row.user_id);
+  let sent = 0;
+  for (const userId of userIds) {
+    const prefs = readPrefs(userId);
+    const buddy = buddyNameOf(userId);
+    for (const device of devicesOf(userId)) {
+      sent += await generalFor(userId, device, prefs, now, buddy);
+    }
+  }
+  pruneSent(now);
+  return sent;
+}
+
+export async function sendHabitReminders(now = new Date()) {
+  const devices = db.prepare('SELECT endpoint, user_id, p256dh, auth, timezone FROM push_subscriptions').all();
+  let sent = 0;
+  for (const device of devices) {
+    for (const item of dueHabitReminders(device, now)) {
+      if (!claim(device.user_id, item.key, item.day)) continue;
+      if (await deliver(device, { ...habitReminderText(item.habit.name), habitId: item.habit.id })) sent += 1;
+    }
+  }
+  pruneSent(now);
+  return sent;
+}
+
+// Achievement notices go to every device of the owner, once per unlock, when the owner keeps them on.
+export async function notifyAchievements(userId, unlocked, now = new Date()) {
+  if (!unlocked || unlocked.length === 0) return 0;
+  const prefs = readPrefs(userId);
+  if (!prefs.remindersOn || !prefs.achievementAlertsOn) return 0;
+  const buddy = buddyNameOf(userId);
+  let sent = 0;
+  for (const device of devicesOf(userId)) {
+    const { day, time } = localClock(prefs.timezone || device.timezone, now);
+    if (!reminderAllowed(prefs, time)) continue;
+    for (const achievement of unlocked) {
+      if (!claim(userId, `achievement:${achievement.code}:${device.endpoint}`, day)) continue;
+      if (await deliver(device, achievementText(achievement, buddy, prefs.companionMessagesOn))) sent += 1;
+    }
+  }
+  return sent;
+}
+
+// Puts a habit's reminder off for a while. Only the owner can do this, and only for a habit that has a reminder time.
+export function snoozeHabit(userId, habitId, minutes, nowMs = Date.now()) {
+  if (!SNOOZE_MINUTES.includes(minutes)) throw new GameError(400, 'Snooze for 10 minutes, an hour or a day.');
+  const habit = db.prepare('SELECT id, remind_at, archived_on FROM habits WHERE id = ? AND user_id = ? AND kind = ?')
+    .get(habitId, userId, 'habit');
+  if (!habit || habit.archived_on || !habit.remind_at) throw new GameError(404, 'That habit has no reminder to snooze.');
+  const until = new Date(nowMs + minutes * 60_000).toISOString();
+  db.prepare(`
+    INSERT INTO reminder_snoozes (user_id, habit_id, until) VALUES (?, ?, ?)
+    ON CONFLICT(user_id, habit_id) DO UPDATE SET until = excluded.until
+  `).run(userId, habit.id, until);
+  return { until, snoozed: isSnoozed(until, nowMs) };
+}
+
+// Forgets reminder records from long ago, so the table stays small.
+function pruneSent(now) {
+  const cutoff = new Date(now.getTime() - KEEP_SENT_DAYS * 86_400_000).toISOString().slice(0, 10);
+  db.prepare('DELETE FROM reminder_sent WHERE sent_on < ?').run(cutoff);
+  db.prepare('DELETE FROM reminder_snoozes WHERE until < ?').run(new Date(now.getTime() - 86_400_000).toISOString());
 }
 
 export function startReminderSchedule() {
-  const interval = setInterval(() => {
+  const tick = setInterval(() => {
     sendReminders()
       .then((sent) => sent && console.log(`Sent ${sent} reminder(s).`))
       .catch((error) => console.warn('Reminder run failed:', error.message));
-  }, REMINDER_MINUTES * 60 * 1000);
-  interval.unref();
-
-  const habitCheck = setInterval(() => {
     sendHabitReminders()
       .then((sent) => sent && console.log(`Sent ${sent} habit reminder(s).`))
       .catch((error) => console.warn('Habit reminder run failed:', error.message));
-  }, HABIT_CHECK_SECONDS * 1000);
-  habitCheck.unref();
-
-  return REMINDER_MINUTES;
+  }, TICK_SECONDS * 1000);
+  tick.unref();
+  return TICK_SECONDS;
 }
 
 export function publicVapidKey() {

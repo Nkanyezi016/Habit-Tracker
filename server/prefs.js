@@ -5,6 +5,8 @@ import { GOAL_AREAS, OBSTACLES, PREFERRED_TIMES, MOTIVATIONS, AVAILABLE_MINUTES 
 export const THEMES = Object.freeze(['light', 'dark', 'contrast']);
 export const MOTION = Object.freeze(['system', 'reduced']);
 export const TEXT_SIZES = Object.freeze(['normal', 'large']);
+// How often the general log reminder comes, in hours. Reminders start at local midnight, so 2 means 00:00, 02:00 and so on.
+export const LOG_REMINDER_HOURS = Object.freeze([1, 2, 3, 4, 6, 8]);
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const DEFAULTS = Object.freeze({
@@ -18,6 +20,11 @@ const DEFAULTS = Object.freeze({
   quietStart: null,
   quietEnd: null,
   remindersOn: true,
+  logReminderHours: 2,
+  weeklySummaryOn: false,
+  companionMessagesOn: true,
+  achievementAlertsOn: true,
+  comebackRemindersOn: true,
   soundOn: false,
   motion: 'system',
   textSize: 'normal',
@@ -28,7 +35,10 @@ const DEFAULTS = Object.freeze({
 const COLUMN = {
   goals: 'goals', availableMinutes: 'available_minutes', obstacles: 'obstacles', preferredTimes: 'preferred_times',
   motivation: 'motivation', supportStyle: 'support_style', timezone: 'timezone', quietStart: 'quiet_start',
-  quietEnd: 'quiet_end', remindersOn: 'reminders_on', soundOn: 'sound_on', motion: 'motion', textSize: 'text_size',
+  quietEnd: 'quiet_end', remindersOn: 'reminders_on', logReminderHours: 'log_reminder_hours',
+  weeklySummaryOn: 'weekly_summary_on', companionMessagesOn: 'companion_messages_on',
+  achievementAlertsOn: 'achievement_alerts_on', comebackRemindersOn: 'comeback_reminders_on',
+  soundOn: 'sound_on', motion: 'motion', textSize: 'text_size',
   theme: 'theme', onboardingStep: 'onboarding_step'
 };
 
@@ -85,8 +95,16 @@ export function cleanPrefs(input) {
         break;
       case 'remindersOn':
       case 'soundOn':
+      case 'weeklySummaryOn':
+      case 'companionMessagesOn':
+      case 'achievementAlertsOn':
+      case 'comebackRemindersOn':
         if (typeof value !== 'boolean') throw new PrefError('That switch needs to be on or off.');
         out[key] = value;
+        break;
+      case 'logReminderHours':
+        if (!LOG_REMINDER_HOURS.includes(value)) throw new PrefError('Choose how often to be reminded: every 1, 2, 3, 4, 6 or 8 hours.');
+        out.logReminderHours = value;
         break;
       case 'motion':
         if (!MOTION.includes(value)) throw new PrefError('Choose how motion should behave.');
@@ -137,6 +155,11 @@ export function readPrefs(userId) {
     quietStart: row.quiet_start ?? null,
     quietEnd: row.quiet_end ?? null,
     remindersOn: Boolean(row.reminders_on),
+    logReminderHours: row.log_reminder_hours ?? 2,
+    weeklySummaryOn: Boolean(row.weekly_summary_on),
+    companionMessagesOn: row.companion_messages_on === undefined || row.companion_messages_on === null ? true : Boolean(row.companion_messages_on),
+    achievementAlertsOn: row.achievement_alerts_on === undefined || row.achievement_alerts_on === null ? true : Boolean(row.achievement_alerts_on),
+    comebackRemindersOn: row.comeback_reminders_on === undefined || row.comeback_reminders_on === null ? true : Boolean(row.comeback_reminders_on),
     soundOn: Boolean(row.sound_on),
     motion: row.motion,
     textSize: row.text_size,

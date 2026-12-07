@@ -35,17 +35,26 @@ import {
   resumeHabit,
   HabitError
 } from './habits.js';
-import {
-  petLine,
-  evaluateAchievements,
-  recommendations,
-  setRecommendationState
-} from './progress.js';
+import { petLine } from './progress.js';
+import { achievementsView, acknowledgeAchievement } from './achievements.js';
+import { comebackView, startPlan, dismissPlan } from './comeback.js';
+import { questsView, declineQuest } from './quests.js';
+import { challengesView, joinChallenge, leaveChallenge, communityView, setSharing, sendCheer } from './challenges.js';
+import { startFocus, pauseFocus, resumeFocus, stopFocus, activeFocus, focusHistory, COMPANION_ACTIVITIES, FOCUS_MINUTES, BREAK_MINUTES } from './focus.js';
+import { listStacks, createStack, updateStack, deleteStack, logObstacle, deleteObstacle } from './habitStacks.js';
+import { GameError } from './bloom.js';
+import { afterChange } from './progression.js';
 import { settleHabit, rewardNotice, levelInfo, companionXp } from './rewards.js';
 import { createDemoAccount } from './demo.js';
 import { readPrefs, writePrefs, cleanPrefs, appearanceOf, PrefError } from './prefs.js';
+import { suggest } from './assistant.js';
 import { STARTER_KEYS, recommendStarters, AVAILABLE_MINUTES, GOAL_AREAS, OBSTACLES, PREFERRED_TIMES, MOTIVATIONS } from './starters.js';
 import { buildExport, EXPORT_FORMAT } from './account.js';
+import { coachView, coachHeadline, decide, keepExperiment, revertExperiment, CoachError } from './coachService.js';
+import { growthView, reportView } from './growthService.js';
+import { maskOfDays, daysOfMask, SNOOZE_MINUTES } from './schedule.js';
+import { snoozeHabit } from './push.js';
+import { todayPanel, saveCheckin, deleteCheckin, listCheckins, saveReflection, deleteReflection, listReflections } from './wellbeing.js';
 import {
   setupVapid,
   publicVapidKey,
@@ -331,6 +340,11 @@ function validateHabitFields(body, { requireName }) {
       fail(400, 'Reminder times look like 08:30.');
     }
   }
+  if (body.remindDays !== undefined) {
+    const mask = maskOfDays(body.remindDays);
+    if (mask === null) fail(400, 'Choose the days for the reminder, from Monday to Sunday.');
+    out.remind_days = mask;
+  }
   return out;
 }
 
@@ -379,16 +393,7 @@ function todayPayload(user, day, today, hour = new Date().getHours()) {
   const activePet = pets.find((pet) => pet.active) ?? pets[0] ?? null;
   const companion = activePet ? companionView(user, activePet, habits, completions, rest, day, today, data.progress, hour) : null;
 
-  const topLevel = pets.reduce((max, pet) => Math.max(max, pet.level), 1);
-  const activityCount = completions.filter((row) => habits.find((habit) => habit.id === row.habit_id)?.kind === 'activity').length;
-  const achievements = evaluateAchievements(user.id, {
-    completions: completions.length,
-    activities: activityCount,
-    habits: habits.filter((habit) => habit.kind === 'habit').length,
-    bestStreak: data.streak.best,
-    overallStreak: data.streak.current,
-    topPetLevel: topLevel
-  });
+  const achievementState = achievementsView(user.id, today);
 
   // The latest things ticked on or before the day, for the "recently" list.
   const recent = db.prepare(`
@@ -407,15 +412,12 @@ function todayPayload(user, day, today, hour = new Date().getHours()) {
     pets,
     companion,
     todos: listTodos(user.id, day),
-    achievements,
-    coach: recommendations({
-      habits: habits.filter((habit) => isActiveOn(habit, today)),
-      log,
-      today,
-      rest,
-      gentle: user.gentleMode,
-      userId: user.id
-    })
+    achievements: achievementState.items,
+    celebrate: achievementState.celebrate,
+    coins: achievementState.coins,
+    comeback: comebackView(user.id, today),
+    quests: questsView(user.id, today),
+    coach: coachHeadline(user.id, today)
   };
 }
 
@@ -702,6 +704,29 @@ app.delete('/api/account', (req, res) => {
   res.json({ deleted: true });
 });
 
+// The last fourteen days of completions for the progress chart. Each day uses the same rules as Today, so the
+// numbers agree. A day with nothing scheduled has no total and is shown as empty.
+app.get('/api/progress/recent', (req, res) => {
+  const today = todayFrom(req);
+  const hour = hourParam(req.query.hour);
+  const days = [];
+  for (let offset = 13; offset >= 0; offset -= 1) {
+    const day = addDays(today, -offset);
+    const { progress } = todayPayload(req.user, day, today, hour);
+    days.push({ day, done: progress.done, total: progress.total });
+  }
+  res.json({ days });
+});
+
+// The helper. It reads a request and returns a checklist. It never adds a habit; the person confirms each one.
+app.post('/api/assistant', (req, res) => {
+  const message = typeof req.body?.message === 'string' ? req.body.message : '';
+  const prefs = readPrefs(req.user.id);
+  const addedStarterKeys = db.prepare('SELECT starter_key FROM habits WHERE user_id = ? AND starter_key IS NOT NULL').all(req.user.id).map((row) => row.starter_key);
+  const activeNames = db.prepare('SELECT name FROM habits WHERE user_id = ? AND archived_on IS NULL').all(req.user.id).map((row) => row.name);
+  res.json(suggest({ message, prefs, addedStarterKeys, activeNames }));
+});
+
 app.get('/api/today', (req, res) => {
   const today = todayFrom(req);
   const day = dayParam(req.query.day, today);
@@ -730,15 +755,6 @@ app.delete('/api/rest/:day', (req, res) => {
   res.json({ ok: true });
 });
 
-// Coaching suggestions: dismiss, snooze until tomorrow, or accept.
-app.post('/api/coach/:key', (req, res) => {
-  const key = String(req.params.key || '').slice(0, 80);
-  const status = req.body?.status;
-  if (!['dismissed', 'snoozed', 'accepted'].includes(status)) fail(400, 'Choose dismissed, snoozed or accepted.');
-  const today = todayFrom(req);
-  setRecommendationState(req.user.id, key, status, status === 'snoozed' ? addDays(today, 1) : null);
-  res.json({ ok: true });
-});
 
 app.post('/api/habits', (req, res) => {
   const body = req.body ?? {};
@@ -759,9 +775,9 @@ app.post('/api/habits', (req, res) => {
 
   const habitId = transaction(() => {
     const result = db.prepare(`
-      INSERT INTO habits (user_id, name, emoji, kind, weekly_goal, remind_at, created_on, schedule_mode, schedule_mask,
+      INSERT INTO habits (user_id, name, emoji, kind, weekly_goal, remind_at, remind_days, created_on, schedule_mode, schedule_mask,
         time_of_day, category, reason, difficulty, starter_key)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       req.user.id,
       fields.name,
@@ -769,6 +785,7 @@ app.post('/api/habits', (req, res) => {
       kind,
       config.weekly_goal,
       kind === 'habit' ? fields.remind_at ?? null : null,
+      kind === 'habit' ? fields.remind_days ?? 127 : 127,
       day,
       config.schedule_mode === 'weekly' ? 'weekly' : 'weekdays',
       config.schedule_mask,
@@ -903,6 +920,7 @@ app.put('/api/habits/:id/days/:day', (req, res) => {
     `).run(habitId, req.user.id, req.params.day, mode);
     rewards = settleHabit(req.user.id, habitId, todayFrom(req));
   });
+  afterChange(req.user.id, todayFrom(req));
   res.json({ ok: true, level: mode, rewards: rewardNotice(rewards) });
 });
 
@@ -946,6 +964,7 @@ app.delete('/api/habits/:id/days/:day', (req, res) => {
       .run(habitId, req.user.id, req.params.day);
     rewards = settleHabit(req.user.id, habitId, todayFrom(req));
   });
+  afterChange(req.user.id, todayFrom(req));
   res.json({ ok: true, rewards: rewardNotice(rewards) });
 });
 
@@ -967,6 +986,7 @@ function syncProgressReward(userId, habit, day, today) {
   // Only a completion at the full standard goal is rewarded. Gentle completions are recorded but not rewarded yet.
   const met = records > 0 ? metFromTotal(cfg, total) : doneOn(habit, undefined, day, today, { full: true });
   const rewards = settleHabit(userId, habit.id, today);
+  afterChange(userId, today);
   return { total, met, rewards: rewardNotice(rewards) };
 }
 
@@ -1070,6 +1090,134 @@ app.delete('/api/habits/:id/progress/:recordId', (req, res) => {
   res.json({ ok: true, day: record.day, total: result.total, met: result.met, rewards: result.rewards });
 });
 
+// The Growth Coach. Suggestions are only made from real history and are changed only when the person accepts them.
+function coachRoute(work) {
+  return (req, res) => {
+    try {
+      res.json(work(req));
+    } catch (error) {
+      if (error instanceof CoachError) return res.status(error.status).json({ error: error.message });
+      throw error;
+    }
+  };
+}
+
+app.get('/api/coach', coachRoute((req) => coachView(req.user.id, todayFrom(req))));
+app.post('/api/coach/:key/decision', coachRoute((req) => decide(req.user.id, String(req.params.key || '').slice(0, 80), req.body ?? {}, todayFrom(req))));
+app.post('/api/coach/experiments/:id/keep', coachRoute((req) => keepExperiment(req.user.id, Number(req.params.id), todayFrom(req))));
+app.post('/api/coach/experiments/:id/revert', coachRoute((req) => revertExperiment(req.user.id, Number(req.params.id), todayFrom(req))));
+
+// Stage 10: achievements, the comeback, quests and challenges. Errors that carry a status come back as JSON.
+const gameRoute = (work) => (req, res, next) => {
+  let result;
+  try {
+    result = work(req);
+  } catch (error) {
+    if (error instanceof GameError) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+  return res.json(result);
+};
+app.get('/api/achievements', gameRoute((req) => achievementsView(req.user.id, todayFrom(req))));
+app.post('/api/achievements/:code/acknowledge', gameRoute((req) => {
+  acknowledgeAchievement(req.user.id, String(req.params.code).slice(0, 40));
+  return achievementsView(req.user.id, todayFrom(req));
+}));
+app.get('/api/comeback', gameRoute((req) => comebackView(req.user.id, todayFrom(req))));
+app.post('/api/comeback/plan', gameRoute((req) => startPlan(req.user.id, req.body?.habitIds, todayFrom(req))));
+app.post('/api/comeback/dismiss', gameRoute((req) => dismissPlan(req.user.id, todayFrom(req))));
+app.get('/api/quests', gameRoute((req) => questsView(req.user.id, todayFrom(req))));
+app.post('/api/quests/:key/decline', gameRoute((req) => declineQuest(req.user.id, String(req.params.key).slice(0, 120), todayFrom(req))));
+app.get('/api/challenges', gameRoute((req) => challengesView(req.user.id, todayFrom(req))));
+app.post('/api/challenges/:key/join', gameRoute((req) => joinChallenge(req.user.id, String(req.params.key).slice(0, 60), req.body?.habitIds, todayFrom(req), { shareProfile: req.body?.shareProfile, displayName: req.body?.displayName })));
+app.get('/api/challenges/:key/community', gameRoute((req) => communityView(req.user.id, String(req.params.key).slice(0, 60), todayFrom(req))));
+app.patch('/api/challenges/:key/sharing', gameRoute((req) => setSharing(req.user.id, String(req.params.key).slice(0, 60), req.body ?? {}, todayFrom(req))));
+app.post('/api/challenges/:key/cheer', gameRoute((req) => sendCheer(req.user.id, String(req.params.key).slice(0, 60), req.body?.participationId, req.body?.cheerKey, todayFrom(req))));
+app.post('/api/challenges/:key/leave', gameRoute((req) => leaveChallenge(req.user.id, String(req.params.key).slice(0, 60), todayFrom(req))));
+
+// Stage 11A: focus sessions. Time is worked out from timestamps on the server, and the client keeps its clock in step.
+const focusId = (req) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) fail(400, 'That focus session was not found.');
+  return id;
+};
+app.get('/api/focus/options', (req, res) => res.json({
+  activities: COMPANION_ACTIVITIES,
+  focusMinutes: FOCUS_MINUTES,
+  breakMinutes: BREAK_MINUTES
+}));
+app.get('/api/focus/active', gameRoute((req) => ({ session: activeFocus(req.user.id, todayFrom(req)), serverNow: Date.now() })));
+app.get('/api/focus/history', gameRoute((req) => ({ sessions: focusHistory(req.user.id) })));
+app.post('/api/focus', (req, res, next) => {
+  try {
+    const { session, duplicate } = startFocus(req.user.id, req.body ?? {}, todayFrom(req));
+    res.status(duplicate ? 200 : 201).json({ ok: true, duplicate, session, serverNow: Date.now() });
+  } catch (error) {
+    if (error instanceof GameError) return res.status(error.status).json({ error: error.message });
+    return next(error);
+  }
+});
+app.post('/api/focus/:id/pause', gameRoute((req) => ({ session: pauseFocus(req.user.id, focusId(req), todayFrom(req)), serverNow: Date.now() })));
+app.post('/api/focus/:id/resume', gameRoute((req) => ({ session: resumeFocus(req.user.id, focusId(req), todayFrom(req)), serverNow: Date.now() })));
+app.post('/api/focus/:id/stop', gameRoute((req) => ({ session: stopFocus(req.user.id, focusId(req), todayFrom(req)), serverNow: Date.now() })));
+
+// Stage 11A: habit stacks and obstacle notes.
+app.get('/api/habit-stacks', gameRoute((req) => ({ stacks: listStacks(req.user.id) })));
+app.post('/api/habit-stacks', gameRoute((req) => ({ stack: createStack(req.user.id, req.body ?? {}) })));
+app.put('/api/habit-stacks/:id', gameRoute((req) => ({ stack: updateStack(req.user.id, focusId(req), req.body ?? {}, todayFrom(req)) })));
+app.delete('/api/habit-stacks/:id', gameRoute((req) => deleteStack(req.user.id, focusId(req))));
+app.post('/api/habits/:id/obstacles', gameRoute((req) => ({ obstacle: logObstacle(req.user.id, habitIdParam(req), req.body ?? {}, todayFrom(req)) })));
+app.delete('/api/obstacles/:id', gameRoute((req) => deleteObstacle(req.user.id, focusId(req))));
+
+// Stage 11B: wellness check-ins and reflections. Private to the signed-in person: every route reads only their own records.
+const WELLBEING_RANGE_DAYS = 366;
+function wellbeingRange(req, today) {
+  const to = dayParam(req.query.to, today);
+  const from = dayParam(req.query.from, addDays(to, -29));
+  if (from > to) fail(400, 'The start date comes before the end date.');
+  if (diffDays(from, to) > WELLBEING_RANGE_DAYS) fail(400, 'Choose a period of up to a year.');
+  return { from, to };
+}
+app.get('/api/wellbeing', gameRoute((req) => {
+  const today = todayFrom(req);
+  const day = dayParam(req.query.day, today);
+  const user = db.prepare('SELECT gentle_mode FROM users WHERE id = ?').get(req.user.id);
+  const pet = db.prepare('SELECT name FROM pets WHERE user_id = ? ORDER BY is_active DESC, id LIMIT 1').get(req.user.id);
+  return todayPanel(req.user.id, day, today, {
+    gentleMode: Boolean(user?.gentle_mode),
+    companionName: pet ? pet.name : null,
+    companionOn: readPrefs(req.user.id).companionMessagesOn
+  });
+}));
+app.get('/api/checkins', gameRoute((req) => {
+  const { from, to } = wellbeingRange(req, todayFrom(req));
+  return { checkins: listCheckins(req.user.id, from, to) };
+}));
+app.put('/api/checkins/:day', gameRoute((req) => ({ checkin: saveCheckin(req.user.id, String(req.params.day), req.body ?? {}, todayFrom(req)) })));
+app.delete('/api/checkins/:day', gameRoute((req) => deleteCheckin(req.user.id, String(req.params.day))));
+app.get('/api/reflections', gameRoute((req) => {
+  const { from, to } = wellbeingRange(req, todayFrom(req));
+  return { reflections: listReflections(req.user.id, from, to) };
+}));
+app.put('/api/reflections/:day', gameRoute((req) => ({ reflection: saveReflection(req.user.id, String(req.params.day), req.body ?? {}, todayFrom(req)) })));
+app.delete('/api/reflections/:day', gameRoute((req) => deleteReflection(req.user.id, String(req.params.day))));
+
+// Stage 11B: snoozing a habit reminder. Offered on the notification as well as here.
+app.post('/api/reminders/snooze', gameRoute((req) => {
+  const minutes = Number(req.body?.minutes);
+  if (!SNOOZE_MINUTES.includes(minutes)) fail(400, 'Snooze for 10 minutes, an hour or a day.');
+  return snoozeHabit(req.user.id, Number(req.body?.habitId), minutes, Date.now());
+}));
+
+// My Growth: the same numbers the coach uses, filtered by date, habit, category and completion type.
+app.get('/api/growth', (req, res) => res.json(growthView(req.user.id, todayFrom(req), req.query)));
+app.get('/api/growth/report', (req, res) => {
+  const today = todayFrom(req);
+  const period = req.query.period === 'month' ? 'month' : 'week';
+  const anchor = dayParam(req.query.anchor, today);
+  res.json(reportView(req.user.id, today, period, anchor));
+});
+
 app.get('/api/analysis', (req, res) => {
   const range = req.query.range === 'month' ? 'month' : 'week';
   const today = todayFrom(req);
@@ -1169,10 +1317,10 @@ app.use((error, req, res, next) => {
 const port = Number(process.env.PORT) || 3000;
 db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(new Date().toISOString());
 setupVapid();
-const intervalMinutes = startReminderSchedule();
+startReminderSchedule();
 
 app.listen(port, () => {
   console.log(`Flourish is running at http://localhost:${port}`);
-  console.log(`Reminders go out every ${intervalMinutes} minutes to subscribed devices.`);
+  console.log('Reminders are checked every minute and sent to subscribed devices when due.');
 });
 

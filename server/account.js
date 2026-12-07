@@ -5,7 +5,8 @@ import { db } from './db.js';
 export const EXPORT_FORMAT = 'flourish-export';
 export const EXPORT_VERSION = 1;
 
-const EXCLUDED_TABLES = new Set(['sessions', 'push_subscriptions', 'settings', 'users', 'schema_meta']);
+// Reminder bookkeeping (what was sent, and when) is not part of anyone's data, so it is left out.
+const EXCLUDED_TABLES = new Set(['sessions', 'push_subscriptions', 'settings', 'users', 'schema_meta', 'reminder_sent']);
 
 function tablesWithOwnership() {
   return db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all()

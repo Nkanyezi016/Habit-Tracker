@@ -14,6 +14,15 @@
   ];
   const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+  // The weekdays a habit reminds on. Every day is ticked unless the person unticks some; none ticked is refused by the server.
+  function readRemindDays(inputs) {
+    return Array.from(inputs).filter((input) => input.checked).map((input) => Number(input.value));
+  }
+  function setRemindDays(inputs, days) {
+    const chosen = new Set(Array.isArray(days) ? days : [0, 1, 2, 3, 4, 5, 6]);
+    Array.from(inputs).forEach((input) => { input.checked = chosen.has(Number(input.value)); });
+  }
+
   const state = {
     selectedDay: TODAY,
     data: null,
@@ -35,6 +44,7 @@
   };
 
   const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => Array.from(document.querySelectorAll(selector));
   const el = {
     dateStamp: $('[data-date-stamp]'),
     todayStamp: $('[data-today-stamp]'),
@@ -93,7 +103,6 @@
     reminderToggle: $('[data-reminder-toggle]'),
     reminderTest: $('[data-reminder-test]'),
     reminderCopy: $('[data-reminder-copy]'),
-    gentleToggle: $('[data-gentle-toggle]'),
     addPanel: $('#add-habit'),
     toast: $('[data-toast]'),
     editDialog: $('#edit-dialog'),
@@ -106,6 +115,8 @@
     editScheduleError: $('#edit-schedule-error'),
     editRemind: $('#edit-remind'),
     editRemindClear: $('#edit-remind-clear'),
+    editRemindDays: $$('input[name="edit-remind-day"]'),
+    habitRemindDays: $$('input[name="habit-remind-day"]'),
     editSummary: $('#edit-summary'),
     editArchive: $('#edit-archive'),
     editSave: $('#edit-save'),
@@ -115,9 +126,7 @@
   };
 
   Object.assign(el, {
-    gentleBar: $('[data-gentle-bar]'),
-    gentleText: $('[data-gentle-text]'),
-    gentleFocus: $('[data-gentle-focus]'),
+    gentleStatus: $('[data-gentle-status]'),
     progressSplit: $('[data-progress-split]'),
     streakFull: $('[data-streak-full]'),
     gentleFields: $('#gentle-fields'),
@@ -259,9 +268,16 @@
   // ---------- Loading ----------
 
   async function load() {
-    state.data = await HH.api('GET', `/api/today?day=${state.selectedDay}&today=${TODAY}&hour=${new Date().getHours()}`);
+    const [today, stacks] = await Promise.all([
+      HH.api('GET', `/api/today?day=${state.selectedDay}&today=${TODAY}&hour=${new Date().getHours()}`),
+      HH.api('GET', '/api/habit-stacks').catch(() => ({ stacks: [] }))
+    ]);
+    state.data = today;
+    document.dispatchEvent(new CustomEvent('flourish:today-updated'));
+    state.stacks = new Map((stacks.stacks || []).map((stack) => [stack.habitId, stack]));
     state.priorities = state.data.priorities || [];
     render();
+    if (window.HH && HH.renderStage10) HH.renderStage10(state.data);
   }
 
   // Actions run one at a time, so quick repeated taps cannot finish out of order.
@@ -838,6 +854,12 @@
     }
     if (!isActivity && item.remindAt) meta += ` · ⏰ ${item.remindAt}`;
     name.append(make('small', null, meta));
+    const stack = !isActivity && state.stacks ? state.stacks.get(item.id) : null;
+    if (stack) {
+      const routine = stack.anchor.replace(/^after\s+(i\s+)?/i, '');
+      const action = stack.action.replace(/^i\s+will\s+/i, '');
+      name.append(make('small', 'stack-line', `After I ${routine}, I will ${action}.`));
+    }
     if (state.gentle && !isActivity && !item.paused && item.gentleGoal?.label && !item.done) {
       name.append(make('small', 'gentle-hint', `Small version: ${item.gentleGoal.label}`));
     }
@@ -848,6 +870,12 @@
     }
 
     const actions = make('div', 'row-actions');
+    if (!isActivity && !item.paused && item.habitType === 'duration') {
+      const focus = make('a', 'edit-button', 'Focus');
+      focus.href = `focus.html?habit=${item.id}`;
+      focus.setAttribute('aria-label', `Start a focus session on ${item.name}`);
+      actions.append(focus);
+    }
     if (isActivity) {
       const promote = make('button', 'edit-button', 'Make it a habit');
       promote.type = 'button';
@@ -1196,6 +1224,7 @@
     el.editStretch.value = item.stretch ?? '';
     el.editTime.value = item.timeOfDay || 'anytime';
     el.editRemind.value = item.remindAt || '';
+    setRemindDays(el.editRemindDays, item.remindDays);
     el.editCategory.value = item.category || 'general';
     fillCompanionOptions(item.companionId);
     el.editDifficulty.value = item.difficulty || 'medium';
@@ -1272,6 +1301,7 @@
       emoji: state.editEmoji,
       timeOfDay: el.editTime.value,
       remindAt: el.editRemind.value ? el.editRemind.value.slice(0, 5) : null,
+      remindDays: readRemindDays(el.editRemindDays),
       category: el.editCategory.value,
       difficulty: el.editDifficulty.value,
       reason: el.editReason.value.trim(),
@@ -1475,6 +1505,7 @@
       body.gentleLabel = el.habitGentleLabel.value.trim() || null;
       applySchedule(body, el.habitGoal.value, el.habitPeriod.value);
       body.remindAt = el.habitRemind.value ? el.habitRemind.value.slice(0, 5) : null;
+      if (body.remindAt) body.remindDays = readRemindDays(el.habitRemindDays);
     }
 
     HH.busy(el.addSubmit, async () => {
@@ -1559,47 +1590,11 @@
 
   // ---------- Gentle Mode ----------
 
+  // Gentle Mode is switched on and off in Settings. Today only shows that it is on, and the small-step buttons.
   function renderGentle() {
-    if (!el.gentleToggle) return;
-    el.gentleToggle.textContent = state.gentle ? 'Gentle Mode is on · switch off' : 'Turn on Gentle Mode';
-    el.gentleToggle.setAttribute('aria-pressed', String(state.gentle));
-    el.gentleBar.classList.toggle('is-on', state.gentle);
     const panel = document.querySelector('.tracker-panel');
     if (panel) panel.classList.toggle('is-gentle', state.gentle);
-    el.gentleText.textContent = state.gentle
-      ? `${gentleLine()} Standard goals are unchanged.`
-      : 'Tough or busy day? Each habit shows its smallest version. Standard goals stay as they are.';
-    const names = state.priorities
-      .map((id) => (state.data ? state.data.habits : []).find((row) => row.id === id))
-      .filter(Boolean)
-      .map((row) => row.name);
-    el.gentleFocus.hidden = !(state.gentle && state.selectedDay === TODAY);
-    el.gentleFocus.textContent = names.length
-      ? `Focusing on: ${names.join(' and ')}`
-      : 'Pick up to two habits to focus on today.';
-  }
-
-  if (el.gentleToggle) {
-    el.gentleToggle.addEventListener('click', () => {
-      HH.busy(el.gentleToggle, async () => {
-        try {
-          const turningOn = !state.gentle;
-          const result = await HH.api('POST', '/api/settings', { gentleMode: turningOn });
-          state.gentle = Boolean(result.gentleMode);
-          if (turningOn && !reducedMotion()) {
-            el.gentleBar.classList.add('is-entering');
-            setTimeout(() => el.gentleBar.classList.remove('is-entering'), 1400);
-          }
-          toast(state.gentle
-            ? 'Gentle Mode is on. Your standard goals have not changed.'
-            : 'Back to standard goals. Your small steps are kept.');
-          renderGentle();
-          await load();
-        } catch (error) {
-          showError(error);
-        }
-      });
-    });
+    if (el.gentleStatus) el.gentleStatus.hidden = !state.gentle;
   }
 
   // ---------- Render all ----------
@@ -1632,6 +1627,7 @@
     if (!session) return;
 
     HH.setupNav(session, 'today');
+    document.addEventListener('flourish:habits-changed', () => load());
     state.firstName = session.user.name.split(' ')[0];
     state.gentle = Boolean(session.user.gentleMode);
     renderGentle();

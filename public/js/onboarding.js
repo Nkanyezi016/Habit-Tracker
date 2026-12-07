@@ -248,7 +248,16 @@
       const tools = make('div', 'ob-starter-tools');
       const more = make('button', 'hh-btn hh-btn--ghost hh-btn--sm', 'Show other ideas');
       more.type = 'button';
-      more.addEventListener('click', () => loadStarters(true));
+      more.addEventListener('click', async () => {
+    more.disabled = true;
+    try {
+      await loadStarters(true);
+      render();
+    } catch (error) {
+      showError(error.message || 'New ideas could not be loaded. Please try again.');
+      more.disabled = false;
+    }
+  });
       tools.append(more, make('span', 'ob-help', `${state.starters.filter((item) => item.accepted && !item.added).length} chosen`));
       el.body.append(tools);
 
